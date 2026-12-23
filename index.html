@@ -383,7 +383,7 @@ html .app .panel #destRow{flex:1 1 calc(100% - 140px);min-width:0}
 .home.searching .quick,.home.searching .chips,.home.searching .brand,.home.searching .qrow,.home.searching #res~.hint,.home.searching .chips+.hint,.home.searching .viaBar+.hint{display:none}
 html .app .home{grid-template-columns:minmax(0,1fr)}
 html .app .home.searching{max-height:85%}
-.mkpoi{display:flex;align-items:center;gap:4px;max-width:170px;background:rgba(255,255,255,.95);color:#16202b;border-radius:999px;padding:2px 8px 2px 4px;font-size:12px;font-weight:700;box-shadow:0 1px 5px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none}
+.mkpoi{display:flex;align-items:center;gap:4px;max-width:200px;overflow:hidden;background:rgba(255,255,255,.95);color:#16202b;border-radius:999px;padding:3px 9px 3px 5px;font-size:13px;font-weight:700;box-shadow:0 1px 5px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none}
 .mkpoi span{overflow:hidden;text-overflow:ellipsis}
 /* màn hình ngang (màn hình xe): banner và thanh dưới gọn bên trái */
 @media (orientation:landscape) and (min-width:620px){
@@ -421,7 +421,7 @@ body.hud #map,body.hud #cam{opacity:.12!important}
 body.hud .stage{background:#000}
 body.hudmirror .stage{transform:scaleY(-1)}
 </style>
-<style>.res .sg{display:block;width:100%;text-align:left;padding:10px 8px 10px 34px;position:relative;border-bottom:1px solid #dde3ee}.res .sg::before{content:'\1F4CD';position:absolute;left:8px;top:11px;font-size:16px}.res .sg span{display:block;white-space:normal}.res .sgw{display:block}.res .sgw .sv{display:flex;gap:6px;padding:0 0 8px 34px}</style><style>.fromrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:10px 14px;border-radius:12px;background:#f3f5f9;color:#1a2433;font-weight:600}.fromrow .dg{width:10px;height:10px;border-radius:50%;background:#34c76b;flex:none}.tobox{position:relative}.qrow{display:flex;gap:6px;margin:8px 0}.qrow button{flex:1;padding:10px 4px;border-radius:12px;background:#fff;border:1px solid #dde3ee;color:#1a2433;font-weight:600;font-size:13.5px}</style><style>.stage.over #limit::after{margin-top:calc(14px*var(--u))}</style><style>#sheet .btn{white-space:normal;line-height:1.25;text-align:center;box-sizing:border-box;max-width:100%}#sheet .box>.btn{display:block;width:100%;margin-top:8px}#sheet .box{grid-template-columns:minmax(0,1fr)}</style><style>.home .frombox{display:flex;align-items:center;gap:8px}.home .frombox i{flex:none;width:12px;height:12px;border-radius:50%;background:#1f7bff;margin:0 5px}.home .frombox input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:11px 0}#swapBtn{flex:none;border:0;background:#eef1f5;color:#16202b;border-radius:10px;font-size:20px;padding:6px 12px}</style>
+<style>.res .sg{display:block;width:100%;text-align:left;padding:10px 8px 10px 34px;position:relative;border-bottom:1px solid #dde3ee}.res .sg::before{content:'\1F4CD';position:absolute;left:8px;top:11px;font-size:16px}.res .sg span{display:block;white-space:normal}.res .sgw{display:block}.res .sgw .sv{display:flex;gap:6px;padding:0 0 8px 34px}</style><style>.fromrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:10px 14px;border-radius:12px;background:#f3f5f9;color:#1a2433;font-weight:600}.fromrow .dg{width:10px;height:10px;border-radius:50%;background:#34c76b;flex:none}.tobox{position:relative}.qrow{display:flex;gap:6px;margin:8px 0}.qrow button{flex:1;padding:10px 4px;border-radius:12px;background:#fff;border:1px solid #dde3ee;color:#1a2433;font-weight:600;font-size:13.5px}</style><style>.stage.over #limit::after{margin-top:calc(14px*var(--u))}</style><style>#sheet .btn{white-space:normal;line-height:1.25;text-align:center;box-sizing:border-box;max-width:100%}#sheet .box>.btn{display:block;width:100%;margin-top:8px}#sheet .box{grid-template-columns:minmax(0,1fr)}</style><style>.home .frombox{display:flex;align-items:center;gap:8px}.home .frombox i{flex:none;width:12px;height:12px;border-radius:50%;background:#1f7bff;margin:0 5px}.home .frombox input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:11px 0}html .app .home.searching{max-height:88%!important}#swapBtn{flex:none;border:0;background:#eef1f5;color:#16202b;border-radius:10px;font-size:20px;padding:6px 12px}</style>
 </head>
 <style id="mvx">
 textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family:ui-monospace,Menlo,Consolas,monospace}
@@ -727,7 +727,7 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h1>🔑 Mã khóa</h1><p class="sub">Chạy ngay trên máy này, không gửi dữ liệu đi đâu.</p></div><button id="adX" type="button">✕ Đóng</button></div>
 
 <section class="cd"><h2>1. Tạo mã khóa cho khách</h2>
-<div class="rw"><label>Mã máy khách gửi<input id="adDev" placeholder="VD: VQNG-F3TJ" autocapitalize="characters" autocomplete="off"></label><button id="adPaste" type="button">📋 Dán</button><button id="adMine" type="button">Máy này</button></div>
+<div class="rw"><label>Mã máy khách gửi<input id="adDev" type="text" placeholder="Gõ hoặc dán, VD: VQNG-F3TJ" autocapitalize="characters" autocomplete="off"></label><button id="adPaste" type="button">📋 Dán</button><button id="adMine" type="button">Máy này</button></div>
 <div class="chips" id="adChips"><button type="button" data-k="han" data-d="7">7 ngày</button><button type="button" data-k="han" data-d="30" class="on">30 ngày</button><button type="button" data-k="han" data-d="90">90 ngày</button><button type="button" data-k="han" data-d="180">6 tháng</button><button type="button" data-k="han" data-d="365">1 năm</button><button type="button" data-k="vv" data-d="">Vĩnh viễn</button><button type="button" data-k="thu" data-d="3">Dùng thử</button></div>
 <div class="rw"><label>Loại<select id="adKind"><option value="han">Có hạn</option><option value="thu">Dùng thử</option><option value="vv">Vĩnh viễn</option></select></label>
 <label>Số ngày<input id="adDays" type="number" min="1" max="3650" value="30"></label></div>
@@ -740,7 +740,7 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 
 <section class="cd"><h2>2. Thu hồi mã khóa</h2>
 <p class="sub" style="color:#5b6b7b;margin:0">Nhập mã máy của khách muốn khóa lại. Máy đó sẽ bị chặn, mọi mã khóa cũ của máy đó không dùng được nữa.</p>
-<div class="rw"><label>Mã máy cần thu hồi<input id="adRDev" placeholder="VD: VQNG-F3TJ" autocapitalize="characters" autocomplete="off"></label></div>
+<div class="rw"><label>Mã máy cần thu hồi<input id="adRDev" type="text" placeholder="Gõ hoặc dán, VD: VQNG-F3TJ" autocapitalize="characters" autocomplete="off"></label></div>
 <div class="rw"><button id="adRev" type="button" class="p">Thu hồi máy này</button><button id="adUnrev" type="button">Bỏ thu hồi (cho dùng lại)</button></div>
 <div class="st" id="adStAdv"></div>
 <div class="wn">Sau khi thu hồi: bấm <b>"Tải index.html đã cập nhật"</b> ở mục 4 rồi đăng lại lên GitHub. Máy khách bị chặn sau khi họ nhận bản mới (app tự kiểm tra bản mới).</div></section>
@@ -1594,7 +1594,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261223.0650/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261223.0730/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -2742,6 +2742,14 @@ $('#pickHere').onclick=()=>{
  if(!S.pos){toast('Chưa có vị trí GPS. Cho phép Vị trí rồi thử lại.',5,'bad');return}
  PICK.seq++;$('#pickRes').innerHTML='';pickSet(S.pos,'',18);
 };
+let pickT=0;
+$('#pickQ').addEventListener('input',()=>{
+ clearTimeout(pickT);const q=$('#pickQ').value.trim(),box=$('#pickRes'),id=++PICK.seq;
+ if(q.length<2||/^-?\d/.test(q)&&q.includes('.')){box.innerHTML='';return}
+ pickT=setTimeout(async()=>{try{const{list}=await geoSearch(q,false);if(id!==PICK.seq)return;box.innerHTML='';
+  list.slice(0,6).forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.name+(x.sub?', '+x.sub:'');
+   b.onclick=async()=>{box.innerHTML='';try{const p=x.placeId&&x.lat==null?await goongDetail(x):x;pickSet({lat:p.lat,lon:p.lon},p.name)}catch(e){toast('Không lấy được toạ độ, thử lại',4,'bad')}};box.appendChild(b)})}catch(e){}},350);
+});
 $('#pickForm').onsubmit=async e=>{
  e.preventDefault();const q=$('#pickQ').value.trim(),box=$('#pickRes');if(!q)return;$('#pickQ').blur();
  const xy=q.match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
@@ -2861,28 +2869,39 @@ function poiKind(t){const a=t.amenity||'',rel=t.religion||'';
  if(a==='place_of_worship')return[rel==='christian'?'⛪':'🛕',rel==='buddhist'?'Chùa':rel==='christian'?'Nhà thờ':'Nơi thờ tự'];
  if(a==='community_centre')return['🏛️','Nhà văn hóa'];
  if(a==='library')return['📚','Thư viện'];
- return['🏛️','Địa điểm']}
+ if(t.office)return['🏢','Đơn vị'];
+ if(t.tourism==='museum')return['🏛️','Bảo tàng'];
+ if(/^(hotel|guest_house|motel)$/.test(t.tourism||''))return['🏨','Khách sạn, nhà nghỉ'];
+ if(/^(park|stadium|sports_centre)$/.test(t.leisure||''))return['🌳','Công viên, sân vận động'];
+ if(t.historic)return['🏯','Di tích'];
+ if(t.shop)return['🏪','Cửa hàng'];
+ return['📍','Địa điểm']}
 async function loadPoi(){
  const p=S.pos,now=Date.now();
  if(!p||settings.showPoi===false||POI.busy||document.hidden||now-POI.t<15000||(POI.c&&dist(POI.c,p)<500))return;
  POI.busy=true;POI.t=now;const at={lat:p.lat,lon:p.lon},a=`(around:1500,${at.lat.toFixed(5)},${at.lon.toFixed(5)})`;
  try{
-  const j=await overpass(`[out:json][timeout:20];(nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|police|townhall|courthouse|marketplace|fuel|fire_station)$"]${a};nwr["amenity"~"^(bank|post_office|pharmacy|place_of_worship|community_centre|library|bus_station)$"]["name"]${a};nwr["office"="government"]["name"]${a};nwr["shop"~"^(supermarket|mall)$"]["name"]${a};);out center tags 500;`);
-  POI.list=(j.elements||[]).map(e=>{const t=e.tags||{},c=e.center||e,k=poiKind(t);return{lat:c.lat,lon:c.lon,name:t['name:vi']||t.name||k[1],icon:k[0],named:!!(t['name:vi']||t.name)}}).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
+  const j=await overpass(`[out:json][timeout:20];(nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|police|townhall|courthouse|marketplace|fuel|fire_station)$"]${a};nwr["amenity"~"^(bank|post_office|pharmacy|place_of_worship|community_centre|library|bus_station)$"]["name"]${a};nwr["office"]["name"]${a};nwr["shop"~"^(supermarket|mall|convenience|department_store)$"]["name"]${a};nwr["amenity"~"^(social_facility|public_building)$"]["name"]${a};nwr["tourism"~"^(hotel|guest_house|motel|museum)$"]["name"]${a};nwr["leisure"~"^(park|stadium|sports_centre)$"]["name"]${a};nwr["historic"]["name"]${a};);out center tags 1500;`);
+  POI.list=(j.elements||[]).map(e=>{const t=e.tags||{},c=e.center||e,k=poiKind(t);return{lat:c.lat,lon:c.lon,name:t['name:vi']||t.name||k[1],icon:k[0],pr:/^(🏫|🏥|👮|🚒|⚖️|🛒)$/.test(k[0])||t.office==='government'||t.amenity==='townhall'?0:/^(🏨|🏪|🏢)$/.test(k[0])?2:1,named:!!(t['name:vi']||t.name)}}).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
   POI.c=at;
  }catch(e){}
  POI.busy=false;
 }
 function nearRoute(x){const R=S.route;if(!R)return true;
- for(let i=Math.max(0,S.idx-5);i<R.coords.length-1&&R.cum[i]<S.along+1500;i++)if(projSeg(x,R.coords[i],R.coords[i+1]).d<140)return true;
+ for(let i=Math.max(0,S.idx-5);i<R.coords.length-1&&R.cum[i]<S.along+1500;i++)if(projSeg(x,R.coords[i],R.coords[i+1]).d<250)return true;
  return false}
-/* Chỉ vẽ tối đa 24 địa điểm gần nhất, không chồng lên nhau, để không che đường */
+/* Ưu tiên cơ quan, trường, chợ, bệnh viện; nhãn không đè lên nhau trên màn hình */
 function drawPoi(){
  if(!map||!mapReady)return;
  let show=[];
  if(settings.showPoi!==false&&S.pos&&!settings.noMap){
-  for(const x of POI.list.map(x=>Object.assign({},x,{d:dist(S.pos,x)})).filter(x=>x.d<1200).sort((a,b)=>a.d-b.d)){
-   if(show.length>=24)break;if(!show.some(y=>dist(x,y)<35)&&nearRoute(x))show.push(x)}
+  const C=map.getContainer(),W=C.clientWidth,H=C.clientHeight,max=W>900?60:35,car=map.project([S.pos.lon,S.pos.lat]),boxes=[{x:car.x,y:car.y,w:110}]; /* chừa chỗ cho xe */
+  for(const x of POI.list.map(x=>Object.assign({},x,{d:dist(S.pos,x)})).filter(x=>x.d<1500).sort((a,b)=>a.pr-b.pr||a.d-b.d)){
+   if(show.length>=max)break;if(!nearRoute(x))continue;
+   const q=map.project([x.lon,x.lat]),w=Math.min(200,34+x.name.length*7.5);
+   if(q.x<0||q.x>W||q.y<30||q.y>H)continue;
+   if(boxes.some(o=>Math.abs(q.x-o.x)<(w+o.w)/2&&Math.abs(q.y-o.y)<28))continue;
+   boxes.push({x:q.x,y:q.y,w});show.push(x)}
  }
  const sig=show.map(x=>x.name+x.lat+x.lon).join('|');if(sig===POI.sig)return;POI.sig=sig;
  POI.mks.forEach(m=>m.remove());
@@ -3443,6 +3462,8 @@ setInterval(locTick,700);
   E('adDlHtml').onclick=()=>{dl('index.html',A.html,'text/html');A.dirty=false;refresh()};
   E('adType').onchange=()=>{A.typeSet=1;refresh()};
   E('adMine').onclick=()=>{E('adDev').value=fmt(DEV)};
+  /* gõ tay: tự viết hoa và thêm dấu gạch giữa */
+  ['adDev','adRDev'].forEach(id=>E(id).addEventListener('input',ev=>{if(ev.inputType&&ev.inputType.startsWith('delete'))return;const el=ev.target,v=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(el.selectionStart===el.value.length&&v.length<=8)el.value=v.length>4?v.slice(0,4)+'-'+v.slice(4):v}));
   E('adKind').onchange=()=>{E('adDays').disabled=E('adKind').value==='vv'};
   E('adChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{E('adKind').value=b.dataset.k;if(b.dataset.d)E('adDays').value=b.dataset.d;E('adDays').disabled=b.dataset.k==='vv';E('adChips').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
   E('adPaste').onclick=async()=>{try{const t=(await navigator.clipboard.readText())||'',m=t.toUpperCase().match(/[A-Z0-9]{4}[- ]?[A-Z0-9]{4}/);E('adDev').value=m?m[0].replace(' ','-'):t.trim();say('adStIs',li('ok','Đã dán mã máy. Chọn thời hạn rồi bấm Tạo mã khóa.'))}catch(e){say('adStIs',li('mu','Không đọc được bộ nhớ tạm: hãy giữ vào ô Mã máy rồi chọn Dán.'))}};

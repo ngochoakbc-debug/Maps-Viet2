@@ -446,6 +446,23 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 .trip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .trip div{min-width:0}.trip b{display:block;font-size:14px}.trip span{font-size:12px;color:var(--muted)}
 .trip button{flex:none;background:var(--chip);border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+/* sửa chồng lấn: không che nút, tốc độ, giới hạn */
+.sndbar{left:12px;transform:none;top:auto;bottom:calc(132px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 120px);white-space:normal;text-align:left}
+.stage.idle .updbar{right:auto;max-width:min(300px,calc(100% - 120px));bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.stage.idle:has(.resume:not([hidden])) .updbar{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+.stage.idle:has(.resume:not([hidden])) .sndbar{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+@media (orientation:portrait) and (max-width:600px){.stage.idle .gpsbar{left:12px;transform:none;top:calc(134px + env(safe-area-inset-top,0px));max-width:calc(100% - 120px)}}
+@media (orientation:portrait) and (max-width:430px){html .app .panel .stats{column-gap:8px}html .app .panel .stat:nth-child(2) b,html .app .panel .stat:nth-child(3) b{font-size:calc(16px*var(--u))!important}}
+@media (orientation:portrait) and (max-height:720px){.stage.idle .right{max-height:calc(100% - 24px);flex-wrap:wrap-reverse}}
+@media (orientation:landscape) and (max-height:520px){html .app .panel #destRow{display:none}.nav:has(.sign:not([hidden])):has(#locBar:not([hidden])) .left{top:calc(130px*var(--u) + env(safe-area-inset-top,0px))}.locbar span{-webkit-line-clamp:1}}
+@media (max-width:380px),(orientation:landscape) and (max-height:520px){html .app .panel .stats{grid-template-areas:"rem" "mins" "eta";grid-template-columns:auto}html .app .panel .stat b{white-space:nowrap}}
+@media (orientation:landscape) and (max-height:520px){.nav:has(.sign:not([hidden])) .left{flex-direction:row;flex-wrap:nowrap;align-items:flex-start;max-width:62%}.nav:has(.sign:not([hidden])) .left .lws,.nav:has(.sign:not([hidden])) .left .hzs{margin-top:0;min-width:0}}
+@media (orientation:landscape) and (max-height:520px){html .app .panel{padding-top:6px;padding-bottom:6px}html .app .panel .stats{grid-template-areas:"rem eta" "mins mins";grid-template-columns:auto auto;column-gap:8px;justify-content:start}html .app .panel .stat:nth-child(1) b,html .app .panel .stat:nth-child(1) span{font-size:12px!important}html .app .panel .stat:nth-child(2) b,html .app .panel .stat:nth-child(3) b{font-size:16px!important}}
+@media (orientation:landscape) and (max-height:520px) and (max-width:720px){.stage:not(.idle) .right .rbtn{width:42px;height:42px}.stage:not(.idle) .right{right:18px;gap:5px;column-gap:6px}.nav:has(.sign:not([hidden])) .left{max-width:56%}.lw{font-size:12px!important}}
+.stage.idle:has(#locBar:not([hidden])) .updbar{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+.stage.idle:has(#locBar:not([hidden])) .sndbar{bottom:calc(192px + env(safe-area-inset-bottom,0px))}
+.stage.idle:has(#locBar:not([hidden])):has(.resume:not([hidden])) .updbar{bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+.stage.idle:has(#locBar:not([hidden])):has(.resume:not([hidden])) .sndbar{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 </style>
 <body>
 <div class="app">
@@ -578,7 +595,7 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
       <label class="tgl"><span>Đọc khi giới hạn tốc độ thay đổi</span><input type="checkbox" id="speakLimit"></label>
       <div class="row"><span>Đọc tốc độ đang chạy và giới hạn</span><select id="speakEvery"><option value="0">Tắt</option><option value="30">Mỗi 30 giây</option><option value="60">Mỗi 1 phút</option><option value="120">Mỗi 2 phút</option></select></div>
       
-      <div class="row"><span>Chọn giọng</span><select id="voiceSetSel"><option value="tron">Giọng Dẫn đường AR</option><option value="bac">Giọng Bắc</option><option value="hue">Giọng Huế</option><option value="nam">Giọng Nam</option></select></div>
+      <div class="row"><span>Chọn giọng</span><select id="voiceSetSel"><option value="tron">Giọng Dẫn đường AR</option><option value="bac">Giọng Bắc</option></select></div>
       <div class="btns"><button class="btn p" id="testVoice">Thử giọng nói</button><p class="hint" id="voiceMsg"></p></div>
       <p class="hint" style="margin:0">Âm lượng ở đây nhân với âm lượng điện thoại. Chỉnh thêm bằng nút âm lượng bên hông iPhone.</p>
     </div>
@@ -592,7 +609,7 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
       <label class="tgl"><span>Cột biểu tượng cảnh báo bên trái, kèm khoảng cách</span><input type="checkbox" id="leftIcons"></label>
       <div class="btns"><button class="btn" id="demoHz">Xem thử cột biểu tượng (25 giây)</button></div>
       <label class="tgl"><span>Cảnh báo cả khi chưa chọn điểm đến</span><input type="checkbox" id="freeAlert"></label>
-      <div class="row"><span>Báo trước khoảng</span><select id="alertDist"><option value="200">200 m</option><option value="350">350 m</option><option value="500">500 m</option><option value="700">700 m</option></select></div>
+      <div class="row"><span>Báo trước khoảng</span><select id="alertDist"><option value="200">200 m</option><option value="300">300 m</option><option value="350">350 m</option><option value="500">500 m</option><option value="700">700 m</option></select></div>
       <div class="row"><span>Báo quá tốc độ khi vượt</span><input type="range" id="overTol" min="0" max="10" step="1"><output id="overTolOut"></output></div>
       <div class="row"><span>Nhắc lại sau</span><input type="range" id="overEvery" min="5" max="30" step="1"><output id="overEveryOut"></output></div>
       <div class="alerts" id="alertList"></div>
@@ -774,7 +791,7 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 const __startApp=()=>{
 'use strict';
 const $=s=>document.querySelector(s);
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(v==null)return d;const x=JSON.parse(v);if(Array.isArray(d))return Array.isArray(x)?x.filter(i=>i!=null):d;if(d&&typeof d==='object')return x&&typeof x==='object'&&!Array.isArray(x)?x:d;return x}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const DEF={routeUrl:'',offlineMap:true,noMap:false,plate:'',leftIcons:true,voiceSet:'tron',clipVoice:true,safeUrban:true,spdAdj:5,limit:80,urbanLimit:50,mapTheme:'auto',muted:false,view:'auto',device:'auto',layout:'auto',uiScale:0,awake:true,freeAlert:true,osm:true,vol:1,rate:1,voiceURI:'',vNav:true,vAlert:true,vOver:true,overTol:3,overEvery:12,alertDist:300,map3d:true,northUp:false,showLoc:true,mapQuality:'max',carStyle:'car',carColor:'white',routeColor:'green',mapSrc:'osm',goongKey:'',hud:false,hudMirror:false,sat:true,terrain:false,avoidToll:false,avoidMotorway:false,avoidFerry:false,
  remoteUrl:'',autoUpdate:true,updateDays:7,camOver:true,redAssist:true,redCam:true,speakEvery:0,speakLimit:true,alerts:{onlystraight:true,onlyright:true,onlyleft:true,noright:true,noleft:true,nouturn:true,nostraight:true,crossing:true,bump:true,stop:true,giveway:true,camera:true,mobile:true,signal:true,lane:true,parking:true,restrict:true,toll:true,avgspeed:true,redlight:true,fine:true,ai:true,busLane:true,noturn:true,school:true,nopass:true,resid:true,tunnel:true,overpass:true,bridge:true,rail:true,nov:true,motorway:true,divided:true}};
 const saved=LS.get('dd.settings3',{});
@@ -908,7 +925,7 @@ const voiceSet=()=>VOICE_SETS[settings.voiceSet]||VOICE_SETS.bac;
 /* ---------- Âm thanh ---------- */
 let actx=null;
 let FBA=null;const SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-function unlockAudio(){try{if(!FBA){FBA=new Audio();FBA.src=SILENT_WAV;const r0=FBA.play();if(r0&&r0.catch)r0.catch(()=>{})}if(navigator.audioSession)navigator.audioSession.type=settings.voiceSet==='linh'?'auto':'playback';if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();if('speechSynthesis' in window&&!unlockAudio.done){unlockAudio.done=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function unlockAudio(){try{if(!FBA)FBA=new Audio();if(!unlockAudio.fb&&FBA.paused){FBA.src=SILENT_WAV;const r0=FBA.play();if(r0&&r0.then)r0.then(()=>{unlockAudio.fb=1},()=>{})}if(navigator.audioSession)navigator.audioSession.type=settings.voiceSet==='linh'?'auto':'playback';if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();if('speechSynthesis' in window&&!unlockAudio.done){unlockAudio.done=1;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 function beep(force){if((settings.muted&&!force)||!actx||settings.vol<=0)return;try{[0,.22].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+d;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,.35*settings.vol),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.15);o.start(t);o.stop(t+.17)})}catch(e){}}
 function viVoices(){try{return speechSynthesis.getVoices().filter(v=>/^vi/i.test(v.lang))}catch(e){return[]}}
 const testText=()=>settings.voiceSet==='son'?'Phía trước có camera tốc độ. Phía trước có đèn giao thông. Phía trước có camera giám sát làn đường':'Phía trước 300 mét có camera tốc độ, giới hạn 60';
@@ -974,8 +991,9 @@ const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==
 function clipAudioFallback(keys,id,force){
  const list=keys.filter(Boolean).map(k=>{const full=k[0]==='§',set=full?FULL_VOICE:voiceSet(),name=full?k.slice(1):k;return set[name]}).filter(Boolean);
  if(!list.length){if(force)voiceNote('Không có đoạn giọng thu sẵn cho câu này.');return false}
- let i=0;const a=FBA||new Audio();a.volume=Math.max(0,Math.min(1,settings.vol));a.playbackRate=settings.rate;
- const next=()=>{if(id!==CLIP.id||i>=list.length)return;a.src='data:audio/mpeg;base64,'+list[i++];const r=a.play();if(r&&r.catch)r.catch(e=>{if(force)voiceNote('Màn hình này chặn phát âm thanh: '+(e&&e.name||e)+'. Chạm vào màn hình rồi thử lại.')})};
+ let i=0;const a=FBA||new Audio();a.volume=Math.max(0,Math.min(1,settings.vol));a.defaultPlaybackRate=settings.rate;a.playbackRate=settings.rate;
+ a.onloadedmetadata=()=>{if(id===CLIP.id&&isFinite(a.duration))sayEnd=Date.now()+a.duration/settings.rate*1000+(list.length-i)*900};
+ const next=()=>{if(id!==CLIP.id)return;if(i>=list.length){sayEnd=0;if(sayQueue.length){clearTimeout(sayTm);sayTm=setTimeout(sayNext,80)}return}a.src='data:audio/mpeg;base64,'+list[i++];const r=a.play();if(r&&r.catch)r.catch(e=>{if(force)voiceNote('Màn hình này chặn phát âm thanh: '+(e&&e.name||e)+'. Chạm vào màn hình rồi thử lại.')})};
  a.onended=next;a.onerror=next;CLIP.fb=a;next();
  if(force)voiceNote('Đang phát giọng thu sẵn (chế độ tương thích).');return true;
 }
@@ -999,6 +1017,7 @@ async function clipSay(text,force){
    if(!b){t+=.22;continue}
    const o=actx.createBufferSource();o.buffer=b;o.playbackRate.value=settings.rate;o.connect(g);o.start(t);CLIP.src.push(o);t+=b.duration/settings.rate+.02;
   }
+  if(!force)sayEnd=Date.now()+(t-actx.currentTime)*1000;
   if(force)voiceNote(actx.state==='running'?'Đang phát giọng thu sẵn.':'Âm thanh đang bị iPhone tạm dừng. Bấm lại lần nữa.');
  }catch(e){if(id===CLIP.id&&!clipAudioFallback(keys,id,force)&&force)voiceNote('Lỗi phát giọng thu sẵn: '+(e&&e.message||e))}
 }
@@ -1011,11 +1030,11 @@ function renderLW(){const el=document.getElementById('leftWarn');if(!el)return;c
 setInterval(()=>{try{renderLW()}catch(e){}},1000);
 /* Hàng đợi giọng nói: câu quan trọng hơn cắt câu đang đọc, câu cùng hoặc kém quan trọng thì xếp hàng đợi đọc xong, không bị cắt ngang */
 const SAYP={over:3,alert:2,nav:1};let sayEnd=0,sayPr=0,sayQueue=[],sayTm=null;
+function clearVoice(){sayQueue=[];clearTimeout(sayTm);sayEnd=0;clipStop();try{speechSynthesis.cancel()}catch(e){}}
 function sayStart(t,pr){sayPr=pr;sayEnd=Date.now()+Math.round((900+t.length*62)/Math.max(.5,settings.rate));clipSay(t,false)}
-function sayNext(){if(settings.muted){sayQueue=[];return}const now=Date.now();sayQueue=sayQueue.filter(q=>now-q.at<8000);if(!sayQueue.length)return;
+function sayNext(){const now=Date.now();sayQueue=sayQueue.filter(q=>now-q.at<8000);if(!sayQueue.length)return;
  if(now<sayEnd){sayTm=setTimeout(sayNext,sayEnd-now+80);return}
  const q=sayQueue.shift();sayStart(q.t,q.pr);if(sayQueue.length){clearTimeout(sayTm);sayTm=setTimeout(sayNext,sayEnd-Date.now()+80)}}
-function sayClear(){sayQueue=[];clearTimeout(sayTm);sayEnd=0;clipStop();try{speechSynthesis.cancel()}catch(e){}}
 function sayQ(t,kind){
  const pr=SAYP[kind]||1,now=Date.now();
  if(now<sayEnd&&pr<=sayPr){
@@ -1042,7 +1061,7 @@ function say(t,kind,force){
 function toast(msg,sec,cls){if(cls==='bad'&&msg&&!/^Quá tốc độ\./.test(msg))try{leftNote(msg,'bad')}catch(e){}const el=$('#toast');clearTimeout(S.toastT);if(!msg){el.hidden=true;return}el.textContent=msg;el.className='toast '+(cls||'');el.hidden=false;S.toastT=setTimeout(()=>el.hidden=true,(sec||5)*1000)}
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#testVoice'))unlockAudio.done=1;unlockAudio();enableCompass()},true);
 /* Màn hình xe có thể không gửi sự kiện click: mở khoá âm thanh cả khi chạm, bấm chuột hoặc phím */
-['pointerdown','touchend','mousedown','keydown'].forEach(n=>addEventListener(n,()=>{if(!actx||actx.state!=='running')unlockAudio()},true));
+['pointerdown','touchend','mousedown','keydown'].forEach(n=>addEventListener(n,()=>{if(!actx||actx.state!=='running'||!unlockAudio.fb)unlockAudio()},true));
 
 /* ---------- GPS, la bàn, camera, màn hình luôn sáng ---------- */
 let watchId=null,wake=null;
@@ -1081,21 +1100,22 @@ function quickSpeed(cur,acc){
 function filterSpeed(raw,cur,acc){
  const quick=quickSpeed(cur,acc);
  if((raw==null||isNaN(raw)||raw<0)&&quick!=null)raw=quick;
+ if(raw!=null&&!isNaN(raw)&&raw>=0)MOV.rawT=cur.t;
  const walk=walkSpeed(cur,acc);
  if(!MOV.anchor)MOV.anchor=cur;
  const good=!(acc>35);
  if(raw==null||isNaN(raw)||raw<0){
   /* máy không trả tốc độ: chỉ tính khi đã dịch chuyển vượt xa sai số */
   const d=dist(MOV.anchor,cur),dt=(cur.t-MOV.anchor.t)/1000;
-  if(d>Math.max(20,(acc||20)*1.5)&&dt>0&&dt<30){raw=d/dt}else{raw=0;if(dt>=10)MOV.on=false;else if(MOV.on)raw=S.speed/3.6}
+  if(d>Math.max(20,(acc||20)*1.5)&&dt>0&&dt<30){raw=d/dt;MOV.rawT=cur.t}else{raw=0;if(MOV.on){if(cur.t-(MOV.rawT||0)<4000)raw=S.speed/3.6;else MOV.on=false}}
  }
  if(MOV.on){if(raw<1){MOV.on=false;MOV.n=0}}
- else{MOV.n=good&&raw>=1.7?MOV.n+1:0;if(MOV.n>=2||good&&raw>=4)MOV.on=true}
+ else{MOV.h=raw>=8&&acc<80?(MOV.h||0)+1:0;if(MOV.h>=2)MOV.on=true;MOV.n=good&&raw>=1.7?MOV.n+1:0;if(MOV.n>=2||good&&raw>=4)MOV.on=true}
  if(MOV.on||!(dist(MOV.anchor,cur)<15)||cur.t-MOV.anchor.t>10000)MOV.anchor=cur;
  return MOV.on?raw:walk;
 }
 /* iPhone có thể ngừng gửi vị trí khi đứng yên: không giữ số cũ */
-setInterval(()=>{if(!S.sim&&S.fixT&&(Date.now()-S.fixT>5000&&S.speed<15||Date.now()-S.fixT>60000&&S.speed>0)){S.speed=0;MOV.on=false;MOV.n=0}},1000);
+setInterval(()=>{if(!S.sim&&S.fixT&&(Date.now()-S.fixT>5000&&S.speed<15||Date.now()-S.fixT>60000&&S.speed>0&&!(S.inZone==='tunnel'&&Date.now()-S.fixT<600000))){S.speed=0;MOV.on=false;MOV.n=0}},1000);
 function onGPS(p){
  S.gpsErr=null;if(S.sim){S.realPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,heading:null};return}
  const c=p.coords,cur={lat:c.latitude,lon:c.longitude,t:p.timestamp};const sp=filterSpeed(c.speed,cur,c.accuracy);
@@ -1313,12 +1333,12 @@ function renderVia(){const b=$('#viaBar');if(!b)return;b.innerHTML='';b.hidden=!
  const c=document.createElement('button');c.type='button';c.textContent='Xoá hết';c.onclick=()=>{VIA.length=0;renderVia()};b.appendChild(c)}
 function addVia(pl){if(VIA.length>=5){toast('Tối đa 5 điểm dừng',3,'bad');return}if(VIA.some(v=>dist(v,pl)<30)){toast('Điểm này đã được thêm',3);return}
  VIA.push({lat:pl.lat,lon:pl.lon,name:pl.name||''});renderVia();toast('Đã thêm điểm dừng '+VIA.length+': '+(pl.name||'')+'. Chọn điểm đến cuối để bắt đầu.',5,'good')}
-async function computeRoute(from,to,via){
+async function computeRoute(from,to,via,hd){
  via=via||[];
  const path=`/route/v1/driving/${[from].concat(via,[to]).map(p=>p.lon+','+p.lat).join(';')}?overview=full&geometries=geojson&steps=true&alternatives=true`;
  const want=EXC(),tries=want.length>1?[want.join(','),...want,'']:want.length?[want[0],'']:[''];
  let j=null,used='';
- for(const x of tries){j=await osrmGet(path+(x?'&exclude='+x:''));used=x;if(j.code==='Ok'&&j.routes.length)break}
+ for(const x of tries){const q=path+(x?'&exclude='+x:'');j=await osrmGet(q+(hd!=null?'&bearings='+((Math.round(hd)%360+360)%360)+',60'+';'.repeat(via.length+1):''));if(hd!=null&&!(j.code==='Ok'&&j.routes.length))j=await osrmGet(q);used=x;if(j.code==='Ok'&&j.routes.length)break}
  if(j.code!=='Ok'||!j.routes.length)throw new Error('noroute');
  const lost=want.filter(x=>!used.split(',').includes(x));
  if(lost.length)setTimeout(()=>toast('Chưa tránh được: '+lost.map(x=>({toll:'trạm thu phí',motorway:'cao tốc',ferry:'phà'})[x]).join(', ')+'. Hãy xem kỹ đường đi',8,'bad'),300);
@@ -1341,6 +1361,7 @@ function matchHazards(R,list){
   for(let i=0;i<C.length-1;i++){const a=C[i],b=C[i+1];
    if((a.lat-h.lat)*(b.lat-h.lat)>0&&Math.min(Math.abs(a.lat-h.lat),Math.abs(b.lat-h.lat))>.0004)continue;
    if((a.lon-h.lon)*(b.lon-h.lon)>0&&Math.min(Math.abs(a.lon-h.lon),Math.abs(b.lon-h.lon))>.0004)continue;
+   if(h.dir!=null&&Math.abs(norm(bearing(a,b)-h.dir))>70)continue;
    const q=projSeg(h,a,b);if(q.d<bd){bd=q.d;best=R.cum[i]+(R.cum[i+1]-R.cum[i])*q.t}}
   if(best!=null)out.push(Object.assign({},h,{along:best}))});
  return out.sort((a,b)=>a.along-b.along);
@@ -1408,10 +1429,22 @@ async function osmCams(s,w,n,e){
   const out=withEnforcement(j.elements).map(el=>{const t=el.tags||{},lim=parseInt(t.maxspeed,10);return{type:osmType(t),lat:el.lat,lon:el.lon,limit:isNaN(lim)?null:lim,name:(osmType(t)==='toll'&&t.charge)?('Phí: '+t.charge):'OpenStreetMap',src:'osm'}});if(prev)diffInto(prev,out);cachePut(ck,out);{const by={};out.forEach(h=>by[h.type]=(by[h.type]||0)+1);DIAG.cams={n:out.length,by,t:Date.now(),err:false}}return out;
  }catch(err){UPD_FAIL=true;DIAG.cams=Object.assign(DIAG.cams||{},{err:true});return prev}
 }
-async function fetchOSM(R){
+async function fetchOSM(R,onPart){
  if(!settings.osm)return[];
  let s=90,w=180,n=-90,e=-180;R.coords.forEach(c=>{s=Math.min(s,c.lat);n=Math.max(n,c.lat);w=Math.min(w,c.lon);e=Math.max(e,c.lon)});
- if(n-s>.6||e-w>.6)return[];
+ if(n-s>.6||e-w>.6){
+  /* tuyến dài: chia thành từng khúc nhỏ rồi tải lần lượt, có khúc nào hiện khúc đó */
+  const boxes=[];let x=null;
+  for(const c of R.coords){const y=x?[Math.min(x[0],c.lat),Math.min(x[1],c.lon),Math.max(x[2],c.lat),Math.max(x[3],c.lon)]:[c.lat,c.lon,c.lat,c.lon];
+   if(x&&(y[2]-y[0]>.4||y[3]-y[1]>.4)){boxes.push(x);x=[c.lat,c.lon,c.lat,c.lon]}else x=y}
+  if(x)boxes.push(x);
+  let all=[];const seen=new Set();
+  for(const bx of boxes){if(S.route!==R)break;
+   const got=await osmCams(bx[0]-.0003,bx[1]-.0003,bx[2]+.0003,bx[3]+.0003);
+   (got||[]).forEach(h=>{const k=hzKey(h);if(!seen.has(k)){seen.add(k);all.push(h)}});
+   if(onPart)onPart(all)}
+  return all;
+ }
  const pad=.0003,[cams,turns]=await Promise.all([osmCams(s-pad,w-pad,n+pad,e+pad),turnSigns(R,s-pad,w-pad,n+pad,e+pad)]);
  return (cams||[]).concat(turns);
 }
@@ -1498,7 +1531,7 @@ const ALT={i:0,n:1};
 const EXC=()=>{const a=[];if(settings.avoidToll)a.push('toll');if(settings.avoidMotorway)a.push('motorway');if(settings.avoidFerry)a.push('ferry');return a};
 let CHOOSING=false;
 async function chooseDest(d){
- if(CHOOSING)return;CHOOSING=true;
+ if(CHOOSING){toast('Đang tính đường, vui lòng chờ rồi chọn lại',4);return}CHOOSING=true;
  shutHome();toast('Đang tính đường tới '+(d.name||'điểm đến')+'…',8);
  try{
   ALT.i=0;
@@ -1518,7 +1551,7 @@ async function chooseDest(d){
   }
   S.sim=S.simWanted;
   if(!from)from=LAST||{lat:21.0285,lon:105.8542};
-  try{await beginRoute(from,d)}catch(e){S.preview=wasPreview;box.innerHTML='<div class="hint">Không tính được đường đi. Kiểm tra mạng hoặc chọn điểm đến khác.</div>';toast('Không tính được đường đi. Kiểm tra mạng',6,'bad')}
+  try{await beginRoute(from,d)}catch(e){S.preview=wasPreview;if(!S.route)S.sim=false;box.innerHTML='<div class="hint">Không tính được đường đi. Kiểm tra mạng hoặc chọn điểm đến khác.</div>';toast('Không tính được đường đi. Kiểm tra mạng',6,'bad')}
  }finally{CHOOSING=false}
 }
 async function beginRoute(from,d){
@@ -1529,7 +1562,7 @@ async function beginRoute(from,d){
 }
 function loadRouteData(R,quiet){
  loadRouteLimits(R);
- fetchOSM(R).then(list=>{if(S.route!==R)return;S.hz=matchHazards(R,allUser().concat(list));drawMapObjects();const n=S.hz.filter(h=>h.src==='osm').length;if(n&&!quiet)toast(`Đã nạp ${n} camera, biển báo từ OpenStreetMap`,4,'good')});
+fetchOSM(R,part=>{if(S.route===R){S.hz=matchHazards(R,allUser().concat(part));drawMapObjects()}}).then(list=>{if(S.route!==R)return;S.hz=matchHazards(R,allUser().concat(list));drawMapObjects();const n=S.hz.filter(h=>h.src==='osm').length;if(n&&!quiet)toast(`Đã nạp ${n} camera, biển báo từ OpenStreetMap`,4,'good')});
  fetchZones(R).then(z=>{if(S.route!==R)return;S.zones=z;drawMapObjects();if(z.length&&!quiet)toast(`Có ${z.length} khu vực cần chú ý trên đường: hầm, cầu, khu dân cư`,5,'good')});
 }
 function applyRoute(R,d,first){
@@ -1553,15 +1586,15 @@ function showPreview(R){
  setTimeout(fit,200);
 }
 function endNav0(){
- VIA.length=0;renderVia();LS.set('dd.resume',null);S.route=null;S.preview=false;FROM=TO=null;FIELD='to';$('#qFrom').value='';if(S.sim){S.speed=0;S.simV=0;DS.s=null;if(S.realPos)S.pos=Object.assign({},S.realPos,{speed:0});setTimeout(restartGPS,0)}S.sim=false;S.simWanted=false;clearInterval(simTimer);S.hz=[];S.zones=[];S.inZone=null;S.lookBearing=null;FREE.c=null;
- $('#home').hidden=false;$('#home').classList.add('shut');$('#home').classList.remove('searching');$('#panel').hidden=true;$('#sign').hidden=true;$('#res').innerHTML='';$('#q').value='';sayClear();
+ VIA.length=0;renderVia();LS.set('dd.resume',null);S.route=null;S.preview=false;FROM=TO=null;FIELD='to';$('#qFrom').value='';if(S.sim){S.speed=0;S.simV=0;DS.s=null;if(S.realPos)S.pos=Object.assign({},S.realPos,{speed:0});setTimeout(restartGPS,0)}S.sim=false;S.simWanted=false;clearInterval(simTimer);S.hz=[];S.zones=[];S.inZone=null;S.lookBearing=null;S.arrived=false;FREE.c=null;
+ $('#home').hidden=false;$('#home').classList.add('shut');$('#home').classList.remove('searching');$('#panel').hidden=true;$('#sign').hidden=true;$('#res').innerHTML='';$('#q').value='';clearVoice();
  S.follow=true;$('#locate').hidden=true;applyMode();refreshQuick();drawMapObjects();updateStartStatus();
 }
 async function reroute(){
  const now=Date.now();if(S.preview||S.rerouting||now-S.lastReroute<20000||!S.dest||!S.pos)return;
  S.rerouting=true;S.lastReroute=now;toast('Đang tìm lại đường',4);say('Đang tìm lại đường','nav');
  const old=S.route,dest=S.dest;ALT.i=0;
- try{const R=await computeRoute(S.pos,dest,remVia());if(S.route===old){applyRoute(R,dest,false);loadRouteData(R,true)}}catch(e){toast('Không tìm lại được đường',4,'bad')}
+ try{const R=await computeRoute(S.pos,dest,remVia(),S.speed>15?S.gpsHeading:null);if(S.route===old){applyRoute(R,dest,false);loadRouteData(R,true)}}catch(e){toast('Không tìm lại được đường',4,'bad')}
  S.rerouting=false;
 }
 
@@ -1605,7 +1638,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261224.0601/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261224.1700/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -1814,9 +1847,14 @@ let sgPrev=null;const sgSeen=new Map();S.sign=null;
 /* Xe đi qua biển thì giới hạn/khu dân cư của biển có hiệu lực tới biển kế tiếp, hoặc 4 km, hoặc khi rẽ sang hướng khác */
 function signTick(){
  const p=S.pos;if(!p)return;const prev=sgPrev;sgPrev={lat:p.lat,lon:p.lon};
- if(S.sign){S.sign.km+=prev?dist(prev,p):0;const hk0=carHeading();
-  if(hk0!=null&&S.speed>3){if(Math.abs(norm(hk0-S.sign.hk))>55){if(++S.sign.turn>=8)S.sign=null}else S.sign.turn=0}
-  if(S.sign&&S.sign.km>4000)S.sign=null}
+ const step=prev?dist(prev,p):0;
+ /* khu đông dân cư có hiệu lực tới biển hết khu, rẽ hay đi xa vẫn giữ (giới hạn an toàn 30 km nếu dữ liệu thiếu biển hết khu) */
+ if(S.kdc){S.kdc.km+=step;if(S.kdc.km>30000)S.kdc=null}
+ /* biển tốc độ: hết hiệu lực khi rẽ sang đường khác hoặc đi quá 4 km */
+ if(S.sign){const g=S.sign,h0=carHeading(),t0=Date.now(),rn=S.roadName;g.km+=step;
+  if(h0!=null&&S.speed>3){g.h.push([t0,h0]);while(g.h.length&&t0-g.h[0][0]>10000)g.h.shift();if(Math.abs(norm(h0-g.h[0][1]))>65)g.turned=t0}
+  if(rn){if(!g.road)g.road=rn;g.diff=rn===g.road?0:g.diff+1}
+  if(g.km>4000||g.diff>=8||g.turned&&t0-g.turned<10000&&(!rn||rn!==g.road))S.sign=null}
  if(S.nvS){S.nvS.km+=prev?dist(prev,p):0;const h1=carHeading();if(h1!=null&&S.speed>3){if(Math.abs(norm(h1-S.nvS.hk))>55){if(++S.nvS.turn>=8)S.nvS=null}else S.nvS.turn=0}if(S.nvS&&S.nvS.km>6000)S.nvS=null}
  if(!prev||S.speed<2)return;
  const hk=carHeading(),now=Date.now();
@@ -1834,10 +1872,11 @@ function signTick(){
   const k=h.type+h.lat+h.lon;if(now-(sgSeen.get(k)||0)<60000)continue;sgSeen.set(k,now);
   if(h.type==='novin'){S.nvS={km:0,hk:hk==null?0:hk,turn:0};toast('Bắt đầu đoạn đường cấm vượt',6,'bad');say('Bắt đầu đoạn đường cấm vượt','alert');break}
   if(h.type==='novout'){if(S.nvS){S.nvS=null;toast('Đã hết đoạn đường cấm vượt',5,'good');say('Đã hết đoạn đường cấm vượt','alert')}break}
-  S.sign={type:h.type,v:h.type==='speedsign'?(+h.limit||null):null,hk:hk==null?0:hk,km:0,turn:0};
+  if(h.type==='speedsign')S.sign={type:h.type,v:+h.limit||null,km:0,h:[],road:S.roadName||'',diff:0};
+  else{S.kdc={in:h.type==='kdcin',km:0};S.sign=null}
   if(h.type==='kdcin'){toast('Vào khu dân cư',5,'good');if(alertOn('resid')!==false)say('Đã vào khu dân cư','alert')}
   else if(h.type==='kdcout'){toast('Ra khỏi khu dân cư',5,'good');say('Đã ra khỏi khu dân cư','alert')}
-  else if(S.sign.v)toast('Biển giới hạn '+S.sign.v+' km/h',4,'good');
+  else if(S.sign&&S.sign.v)toast('Biển giới hạn '+S.sign.v+' km/h',4,'good');
   break}
 }
 function signAt(q,hk){
@@ -1855,7 +1894,7 @@ function curLimit(){
  if(S.osmLimit&&(S.limSrc==='user'||!S.zoneMode))return S.osmLimit;
  return (isUrban()?settings.urbanLimit:settings.limit)+(S.divided||S.divOsm?10:0);
 }
-const isUrban=()=>S.zoneMode?S.zoneMode==='urban':S.sign&&(S.sign.type==='kdcin'||S.sign.type==='kdcout')?S.sign.type==='kdcin':S.inZone==='resid'||!!S.urbanMap||(Date.now()-(S.urbanKnown||0)<90000?!!S.urbanAuto&&!S.motorway:settings.safeUrban&&!S.motorway);
+const isUrban=()=>S.zoneMode?S.zoneMode==='urban':S.kdc?S.kdc.in:S.inZone==='resid'||!!S.urbanMap||(Date.now()-(S.urbanKnown||0)<90000?!!S.urbanAuto&&!S.motorway:settings.safeUrban&&!S.motorway);
 let areaT=0;
 function detectArea(){
  const p=S.pos,now=Date.now();if(!p||S.sim||now-areaT<3000)return;areaT=now;
@@ -1873,7 +1912,8 @@ function freeAhead(){
  for(const h of allUser().concat(FREE.hz)){
   const d=dist(S.pos,h);if(d>800)continue;
   const diff=hk==null?0:Math.abs(norm(bearing(S.pos,h)-hk));
-  if(diff>65&&d>120)continue;
+  if((diff>90&&d>25)||(diff>65&&d>120))continue;
+  if(h.dir!=null&&hk!=null&&Math.abs(norm(hk-h.dir))>70)continue;
   if(d>40){const lim=(HZ_SNAP[h.type]||22)+d*.02;let on=Math.abs(d*Math.sin(rad(diff)))<=lim;
    if(!on&&S.match){try{on=dist(advance(S.match,d),h)<=lim+6}catch(e){}}
    if(!on)continue}
@@ -1883,7 +1923,7 @@ function freeAhead(){
 }
 let minorT=0;
 function minorWarn(h,d,key,seen){
- if(d<=20||d>150||S.speed<5||seen.has(key)||Date.now()-minorT<8000)return;
+ if(d<=20||d>150||S.speed<5||Date.now()-minorT<8000||(seen.get?Date.now()-(seen.get(key)||0)<600000:seen.has(key)))return;
  seen.set?seen.set(key,Date.now()):seen.add(key);minorT=Date.now();toast(cap(HZL[h.type])+' phía trước '+r10(d)+' m',4);say(NEAR_SAY[h.type],'alert');
 }
 /* Báo trước đèn tín hiệu; gộp các cột đèn cùng một ngã tư */
@@ -1936,17 +1976,23 @@ function roadAlert(z){
 const inRoadZone=t=>!!S.route&&S.zones.some(z=>z.type===t&&S.along>=z.start&&S.along<=z.end);
 function navUpdate(){
  const R=S.route,p=S.pos;if(!R||S.arrived||!p||(S.preview&&!S.sim))return;
- const N=R.coords.length;let lo=Math.max(0,S.idx-5),hi=Math.min(N-1,S.idx+300),best=S.idx,bd=1e12;
- for(let i=lo;i<=hi;i++){const d=dist(p,R.coords[i]);if(d<bd){bd=d;best=i}}
+ const N=R.coords.length,mhd=S.speed>10&&S.gpsHeading!=null?S.gpsHeading:null;
+ const rev=i=>mhd==null||i>=N-1?0:Math.abs(norm(bearing(R.coords[i],R.coords[i+1])-mhd));
+ /* chỉ tìm đoạn gần phía trước và ưu tiên đúng hướng chạy, để tuyến đi rồi quay về không bị nhảy sang lượt về */
+ let lo=Math.max(0,S.idx-5),hi=Math.min(N-1,S.idx+300),best=S.idx,bd=1e12,bs=1e12;
+ for(let i=lo;i<=hi;i++){if(i>S.idx+1&&R.cum[i]>S.along+250+S.speed*3)break;const d=dist(p,R.coords[i]),c=d+(rev(i)>100?60:0);if(c<bs){bs=c;bd=d;best=i}}
  if(bd>40){
-  for(let i=0;i<N;i++){const d=dist(p,R.coords[i]);if(d<bd){bd=d;best=i}}
+  for(let i=0;i<N;i++){const d=dist(p,R.coords[i]),c=d+(rev(i)>100?60:0)+(R.cum[i]<S.along-100||R.cum[i]>S.along+1500?15:0);if(c<bs){bs=c;bd=d;best=i}}
   if((p.acc||0)>100&&!S.sim)return;
-  if(bd>clamp(p.acc||0,40,70)){S.off++;if(S.off>=3&&!S.sim)reroute();return}
+  if(bd>clamp(p.acc||0,40,70)){S.off++;if(S.off>=3&&!S.sim&&S.speed>5)reroute();return}
  }
+ /* đi ngược chiều tuyến nhiều lần liên tiếp thì tính lại đường */
+ S.wrong=!S.sim&&S.speed>15&&rev(best)>135?(S.wrong||0)+1:0;if(S.wrong>=6){S.wrong=0;reroute()}
  S.off=0;S.idx=best;
  let pd=1e9;for(let i=Math.max(0,best-1);i<=Math.min(N-2,best);i++){const q=projSeg(p,R.coords[i],R.coords[i+1]);if(q.d<pd){pd=q.d;S.along=R.cum[i]+(R.cum[i+1]-R.cum[i])*q.t}}
  S.onRoute=true;
- while(S.stepI<R.steps.length-1&&S.along>R.steps[S.stepI].along-5){const ps=R.steps[S.stepI];if(ps.type==='via'){S.viaDone=(S.viaDone||0)+1;toast('Đã đến điểm dừng '+ps.viaN,5,'good');say('Bạn đã đến nơi','nav')}S.stepI++}
+ while(S.stepI>0&&R.steps[S.stepI-1].along>S.along+150&&R.steps[S.stepI-1].type!=='via')S.stepI--;
+ while(S.stepI<R.steps.length-1&&S.along>R.steps[S.stepI].along-5){const ps=R.steps[S.stepI];if(ps.type==='via'){S.viaDone=(S.viaDone||0)+1;toast('Đã đến điểm dừng '+ps.viaN,5,'good');say('Bạn đã đến nơi','nav');if(!S.sim&&!S.preview&&S.dest)LS.set('dd.resume',{dest:{lat:S.dest.lat,lon:S.dest.lon,name:S.dest.name||''},via:remVia(),t:Date.now()})}S.stepI++}
  const rem=Math.max(0,R.total-S.along);
  if(rem<25){S.arrived=true;toast('Bạn đã đến nơi',8,'good');say('Bạn đã đến nơi','nav');setTimeout(()=>{if(S.route&&S.arrived&&S.pos&&S.dest&&dist(S.pos,S.dest)<80)endNav()},25000);if(S.sim)clearInterval(simTimer);return}
  let j=best;while(j<N-1&&R.cum[j]<S.along+40)j++;
@@ -1981,8 +2027,8 @@ function navUpdate(){
  // bước rẽ
  const st=R.steps[S.stepI],sd=st.along-S.along;
  if(st.type!=='arrive'){
-  if(sd<=400&&sd>200&&!S.ann.has('s'+S.stepI+'a')&&Date.now()-S.lastAnn>4000){S.ann.add('s'+S.stepI+'a');{(st.type==='via'?toast(`Sau ${r10(sd)} mét: ${st.text}`,5):say(`Sau ${r10(sd)} mét, ${st.text.toLowerCase()}`,'nav'));S.lastAnn=Date.now()}}
-  else if(sd<=100&&sd>15&&!S.ann.has('s'+S.stepI+'b')&&Date.now()-S.lastAnn>3000){S.ann.add('s'+S.stepI+'b');{(st.type==='via'?toast(st.text,4):say(st.text,'nav'));S.lastAnn=Date.now()}}
+  if(sd<=400&&sd>200&&!S.ann.has('s'+S.stepI+'a')){if(Date.now()-S.lastAnn>4000){S.ann.add('s'+S.stepI+'a');(st.type==='via'?toast(`Sau ${r10(sd)} mét: ${st.text}`,5):say(`Sau ${r10(sd)} mét, ${st.text.charAt(0).toLowerCase()+st.text.slice(1)}`,'nav'));S.lastAnn=Date.now()}}
+  else if(sd<=100&&sd>15&&!S.ann.has('s'+S.stepI+'b')){if(Date.now()-S.lastAnn>3000||sd<=50){S.ann.add('s'+S.stepI+'b');(st.type==='via'?toast(st.text,4):say(st.text,'nav'));S.lastAnn=Date.now()}}
  }
  // quá tốc độ
  maybeFetchLimit();
@@ -2037,7 +2083,7 @@ function matchRoad(){
    if(!best||score<best.score)best={score,e,back};
   }
  }
- if(!best){S.roadName='';S.osmLimit=null;S.limSrc=null;RC.id=null;S.divOsm=false;return}
+ if(!best){S.noOv=false;S.roadName='';S.osmLimit=null;S.limSrc=null;RC.id=null;S.divOsm=false;return}
  const e=best.e,t=e.tags||{},dir=best.back?'b':'f';
  RC.id=e.id;RC.dir=dir;S.roadName=(goongLim()&&GOONG.name)||t.name||t.ref||'';
  const mine=USERLIM[e.id+dir],tag=parseLim(t['maxspeed:'+(best.back?'backward':'forward')]||t.maxspeed);
@@ -2091,7 +2137,7 @@ function nextLimit(){
  if(!settings.osm||S.arrived||!S.pos||(!S.route&&S.speed<5))return null;
  const now=Date.now();if(now-NXT.t<1500)return NXT.v?NXT:null;NXT.t=now;
  const cur=curLimit();let out=null;
- for(let d=120;d<=900;d+=60){const pa=posAhead(d);if(!pa)break;const sg=signAt(pa.p,pa.hk);if(sg){const sv=sg.type==='speedsign'?+sg.limit:(sg.type==='kdcin'?settings.urbanLimit:settings.limit)+(S.divided?10:0);if(sv&&sv!==cur){out={v:sv,d,est:false};break}}
+ for(let d=120;d<=900;d+=60){const pa=posAhead(d);if(!pa)break;const sg=signAt(pa.p,pa.hk);if(sg&&/^(speedsign|kdcin|kdcout)$/.test(sg.type)){const sv=sg.type==='speedsign'?+sg.limit:(sg.type==='kdcin'?settings.urbanLimit:settings.limit)+(S.divided?10:0);if(sv&&sv!==cur){out={v:sv,d,est:false};break}}
   const v=(S.sign&&S.sign.type==='speedsign'&&S.sign.v)?null:limAtPt(pa.p,pa.hk);if(v&&v!==cur){out={v,d,est:false};break}}
  /* đường phía trước chưa có ghi chú tốc độ trên bản đồ: ước tính theo ranh giới khu dân cư dọc tuyến */
  if(!out&&S.route&&S.zones){for(const z of S.zones){if(z.type!=='resid')continue;
@@ -2103,8 +2149,9 @@ function nextLimUI(){
  if(!n){el.hidden=true;return}
  el.hidden=false;el.firstChild.textContent=n.v;el.lastChild.textContent=(n.est?'~ ':'')+fmtD(n.d);
  /* mỗi mức giới hạn chỉ đọc một lần trong một đoạn đường; xe chạy tự do thì cho đọc lại sau 90 giây */
- const key=n.v+'@'+(S.route?Math.round((S.along+n.d)/300):'tudo');
- if(n.d<=500&&(NXT.said!==key||(!S.route&&Date.now()-NXT.saidT>90000))&&settings.speakLimit&&!settings.muted){NXT.said=key;NXT.saidT=Date.now();
+ const at=S.route?S.along+n.d:0,same=NXT.sv===n.v&&Math.abs(at-NXT.sat)<300;
+ if(same)NXT.sat=at;
+ if(n.d<=500&&(!same||(!S.route&&Date.now()-NXT.saidT>90000))&&settings.speakLimit&&!settings.muted){NXT.sv=n.v;NXT.sat=at;NXT.saidT=Date.now();
   say((n.est?'Phía trước có thể đổi giới hạn, ':'')+'Tốc độ giới hạn tiếp theo là '+n.v+' km/h','alert')}}
 /* ---------- HUD ---------- */
 let lastIcon='';
@@ -2160,7 +2207,7 @@ function hud(){
   {const dr=$('#destRow'),nm=S.dest&&S.dest.name;dr.hidden=!nm;if(nm&&dr.dataset.n!==nm){dr.dataset.n=nm;dr.textContent=nm}}
   {const lb=$('#signLanes'),ln=(!far&&d<=400&&st.lanes)||null,key=ln?JSON.stringify(ln):'';if(lb.dataset.k!==key){lb.dataset.k=key;if(!ln){lb.hidden=true;lb.innerHTML=''}else{const AR={'straight':'↑','slight left':'↖','left':'←','sharp left':'↙','slight right':'↗','sharp right':'↘','right':'→','uturn':'↶'};lb.innerHTML=ln.map(l=>{const ind=(l.indications||[]).filter(x=>x!=='none'),a=ind.map(x=>AR[x]||'').join('');return `<i class="${l.valid?'ok':''}">${a||'↑'}</i>`}).join('');lb.hidden=false}}}
   const v=Math.max(S.speed,30)/3.6,secs=Math.min(R.duration*rem/R.total,rem/v)||0;
-  const eta=new Date(Date.now()+Math.max(secs,rem/(60/3.6))*1000);
+  const eta=new Date(Date.now()+(R.total>0?R.duration*rem/R.total:secs)*1000);
   $('#eta').textContent=String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0');
   $('#rem').textContent=fmtD(rem);{const m=Math.max(1,Math.round(R.duration*rem/R.total/60));$('#mins').textContent=m>=60?Math.floor(m/60)+' giờ '+m%60+' phút':m+' phút'}
   const zEl=$('#zone');const zl={resid:'Khu dân cư',tunnel:'Trong hầm',bridge:'Trên cầu',overpass:'Trên cầu vượt'};
@@ -2170,6 +2217,7 @@ function hud(){
  }
  items.sort((a,b)=>a.d-b.d);
  try{const st=new Map(),sp=dispSpeed();
+  if(S.route&&!S.sim&&!S.preview&&(S.gpsErr||S.fixT&&Date.now()-S.fixT>15000&&S.speed>=15))st.set('gps',{t:'MẤT TÍN HIỆU GPS',cls:'bad'});
   if(S.pos&&S.speed>=5&&sp>lim+settings.overTol)st.set('over',{t:'QUÁ TỐC ĐỘ · '+Math.round(sp)+' / '+lim+' km/h',cls:'bad blink'});
   {const rg=t=>MINOR.test(t)?120:t==='signal'?200:Math.max(300,settings.alertDist),c0=items.find(h=>!/^(resid|tunnel|bridge|overpass)$/.test(h.t)&&h.d>-5&&h.d<=rg(h.t));
    if(c0){const l0=c0.lim||lim,ov0=SPEEDCAM(c0.t)&&dispSpeed()>l0+.5;st.set('cam',{t:cap(HZL[c0.t])+' · '+Math.max(0,Math.round(c0.d))+' m'+(SPEEDCAM(c0.t)?' · giới hạn '+l0:''),cls:ov0?'bad blink':''})}}
@@ -2192,7 +2240,7 @@ function camCard(items){
  $('#ccI').innerHTML=ICON_SVG[c.t];$('#ccT').textContent=`${cap(HZL[c.t])} · ${Math.max(0,Math.round(c.d))} m`;
  $('#ccS').textContent=sp?`Giới hạn ${lim} km/h · Bạn đang ${Math.round(dispSpeed())} km/h`+(over?' · Giảm tốc':''):`${c.t==='toll'&&/^Phí:/.test(c.name||'')?c.name+' · ':''}${TIP[c.t]||''}${red?` · ${Math.round(dispSpeed())} km/h`:''}`;
  const now=Date.now(),key=c.t+Math.round((c.lat||0)*1e5)+Math.round((c.lon||0)*1e5);
- if(sp&&settings.camOver&&!settings.muted&&over&&dispSpeed()>lim+settings.overTol&&c.d>20&&c.d<=350&&now-(FREE.ann.get('co'+key)||0)>25000){FREE.ann.set('co'+key,now);beep();say(`Bạn đang vượt tốc độ, camera tốc độ phía trước, giới hạn ${lim}`,'over')}
+ if(sp&&settings.camOver&&!settings.muted&&over&&dispSpeed()>lim+settings.overTol&&c.d>20&&c.d<=350&&now-(FREE.ann.get('co'+key)||0)>25000){FREE.ann.set('co'+key,now);S.lastOver=now;beep();say(`Bạn đang vượt tốc độ, camera tốc độ phía trước, giới hạn ${lim}`,'over')}
  if(c.t==='redlight'&&settings.redAssist&&alertOn(c.t)&&c.d<=180&&c.d>20&&S.speed>25&&now-(FREE.ann.get('ra'+key)||0)>30000){
   FREE.ann.set('ra'+key,now);if(c.t==='redlight')beep();
   say(c.t==='redlight'?'Phía trước có camera đèn đỏ. Nếu đèn đỏ hoặc vàng, hãy giảm tốc và dừng trước vạch':'Sắp tới đèn giao thông, giảm tốc và quan sát đèn','alert');
@@ -2299,6 +2347,17 @@ function boostPoi(){
  }catch(e){}
 }
 setInterval(boostPoi,1500);
+function boostRoadNames(){
+ if(!map||!mapReady)return;
+ try{map.getStyle().layers.forEach(l=>{
+  if(l.type!=='symbol'||l['source-layer']!=='transportation_name'||/shield/.test(l.id)||(l.metadata&&l.metadata.mv)||map.getLayoutProperty(l.id,'symbol-spacing')===220)return;
+  map.setLayoutProperty(l.id,'symbol-spacing',220);
+  map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:vi'],['get','name'],['get','ref']]);
+  map.setLayoutProperty(l.id,'text-size',['interpolate',['linear'],['zoom'],13,12,16,16,19,20]);
+  map.setPaintProperty(l.id,'text-halo-width',2.2);map.setLayerZoomRange(l.id,13,24);
+ })}catch(e){}
+}
+setInterval(boostRoadNames,1500);
 /* ---------- Giao diện bản đồ sáng/tối: đường rõ, nhà 3D dịu, nước và công viên dễ phân biệt ---------- */
 const THEMES={
  day:{bg:'#edf0f3',water:'#9ccbf2',green:'#cfe9c6',bldg:'#dedad3',text:'#33414f',halo:'#ffffff',
@@ -2325,7 +2384,7 @@ function applyTheme(){
     }
     else if(t==='fill-extrusion'){map.setPaintProperty(id,'fill-extrusion-color',T.bldg);map.setPaintProperty(id,'fill-extrusion-opacity',.88)}
     else if(t==='line'&&/waterway/.test(id))map.setPaintProperty(id,'line-color',T.water);
-    else if(t==='symbol'&&l.layout&&l.layout['text-field']){map.setPaintProperty(id,'text-color',T.text);map.setPaintProperty(id,'text-halo-color',T.halo);map.setPaintProperty(id,'text-halo-width',1.4)}
+    else if(t==='symbol'&&l.layout&&l.layout['text-field']){map.setPaintProperty(id,'text-color',T.text);map.setPaintProperty(id,'text-halo-color',T.halo);map.setPaintProperty(id,'text-halo-width',l['source-layer']==='transportation_name'?2.2:1.4)}
    }catch(e){}
   });
   const pc=(id,p,v)=>{if(map.getLayer(id))map.setPaintProperty(id,p,v)};
@@ -2344,18 +2403,19 @@ function chevImage(){const c=document.createElement('canvas');c.width=c.height=4
 function addRouteLayer(){
  if(!map||map.getSource('route'))return;
  const empty={type:'Feature',geometry:{type:'LineString',coordinates:[]}};
+ const under=(map.getStyle().layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])||{}).id,add=l=>map.addLayer(l,under);
  map.addSource('route',{type:'geojson',data:empty});map.addSource('route-done',{type:'geojson',data:empty});
  const W=(a,b,c)=>['interpolate',['exponential',1.6],['zoom'],10,a,15,b,19,c],L={'line-cap':'round','line-join':'round'};
- map.addLayer({id:'route-done',type:'line',source:'route-done',layout:L,paint:{'line-color':'#a9a29b','line-width':W(4,11,26),'line-opacity':.9}});
- map.addLayer({id:'route-casing',type:'line',source:'route',layout:L,paint:{'line-color':'#b8520a','line-width':W(7,19,44)}});
- map.addLayer({id:'route-line',type:'line',source:'route',layout:L,paint:{'line-color':'#ff7a14','line-width':W(5,14,34)}});
+ add({id:'route-done',type:'line',source:'route-done',layout:L,paint:{'line-color':'#a9a29b','line-width':W(4,11,26),'line-opacity':.9}});
+ add({id:'route-casing',type:'line',source:'route',layout:L,paint:{'line-color':'#b8520a','line-width':W(7,19,44)}});
+ add({id:'route-line',type:'line',source:'route',layout:L,paint:{'line-color':'#ff7a14','line-width':W(5,14,34)}});
  map.addSource('ahead',{type:'geojson',data:empty});
- map.addLayer({id:'ahead-line',type:'line',source:'ahead',layout:L,paint:{'line-color':'#ff7a14','line-width':W(4,12,30),'line-opacity':.9}});
+ add({id:'ahead-line',type:'line',source:'ahead',layout:L,paint:{'line-color':'#ff7a14','line-width':W(4,12,30),'line-opacity':.9}});
  try{if(!map.hasImage('chev'))map.addImage('chev',chevImage());
-  map.addLayer({id:'route-chev',type:'symbol',source:'route',layout:{'symbol-placement':'line','symbol-spacing':48,'icon-image':'chev','icon-size':.75,'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map','icon-pitch-alignment':'map'}});
-  map.addLayer({id:'ahead-chev',type:'symbol',source:'ahead',layout:{'symbol-placement':'line','symbol-spacing':48,'icon-image':'chev','icon-size':.65,'icon-allow-overlap':true,'icon-rotation-alignment':'map','icon-pitch-alignment':'map'}})}catch(e){}
+  add({id:'route-chev',type:'symbol',source:'route',layout:{'symbol-placement':'line','symbol-spacing':48,'icon-image':'chev','icon-size':.75,'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-rotation-alignment':'map','icon-pitch-alignment':'map'}});
+  add({id:'ahead-chev',type:'symbol',source:'ahead',layout:{'symbol-placement':'line','symbol-spacing':48,'icon-image':'chev','icon-size':.65,'icon-allow-overlap':true,'icon-rotation-alignment':'map','icon-pitch-alignment':'map'}})}catch(e){}
  /* đưa vạch kẻ lên trên vệt tuyến đường để không bị che */
- ['wr-edge','wr-two','wr-one','wr-lane-l','wr-lane-r'].forEach(id=>{if(map.getLayer(id))map.moveLayer(id)});
+ ['wr-edge','wr-two','wr-one','wr-lane-l','wr-lane-r'].forEach(id=>{if(map.getLayer(id))map.moveLayer(id,under)});
  applyRouteColor();
 }
 function headImage(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.beginPath();x.moveTo(32,6);x.lineTo(58,52);x.lineTo(6,52);x.closePath();x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#1d4f9e';x.stroke();x.fillStyle='#fff';x.fill();return x.getImageData(0,0,64,64)}
@@ -2604,7 +2664,7 @@ $('#hudFlip').onclick=()=>{hudFlip=!hudFlip;LS.set('dd.hudFlip',hudFlip);hudTick
 
 /* ---------- Cài đặt ---------- */
 function refreshMute(){$('#muteBtn').innerHTML=settings.muted?MUT:SND;$('#muteBtn').setAttribute('aria-label',settings.muted?'Bật tiếng':'Tắt tiếng')}
-$('#muteBtn').onclick=()=>{settings.muted=!settings.muted;saveSettings();refreshMute();$('#muteChk').checked=settings.muted;if(settings.muted)sayClear()};
+$('#muteBtn').onclick=()=>{settings.muted=!settings.muted;saveSettings();refreshMute();$('#muteChk').checked=settings.muted;if(settings.muted)clearVoice()};
 $('#endBtn').onclick=endNav;
 function openSheet(){refreshSheet();$('#sheet').hidden=false}
 $('#gearBtn').onclick=openSheet;
@@ -2614,7 +2674,7 @@ $('#sheet').addEventListener('click',e=>{if(!e.target.closest('.box'))closeSetti
 
 // các ô bật tắt
 const TG={safeUrban:'safeUrban',muteChk:'muted',vNav:'vNav',vAlert:'vAlert',vOver:'vOver',osmChk:'osm',map3d:'map3d',satChk:'sat',terrChk:'terrain',tollChk:'avoidToll',redCam:'redCam',mwChk:'avoidMotorway',ferryChk:'avoidFerry',awakeChk:'awake',freeAlert:'freeAlert',autoChk:'autoUpdate',camOver:'camOver',redAssist:'redAssist',speakLimit:'speakLimit',leftIcons:'leftIcons',offlineChk:'offlineMap',noMapChk:'noMap'};
-Object.keys(TG).forEach(id=>$('#'+id).onchange=e=>{settings[TG[id]]=e.target.checked;saveSettings();refreshMute();refreshMapBtns();updateMarker();if(id==='awakeChk'){if(e.target.checked)keepAwake();else try{wake&&wake.release()}catch(err){}}if(id==='freeAlert'||id==='osmChk'){FREE.c=null;FREE.t=0;if(!settings.freeAlert)FREE.hz=[];drawMapObjects()}});
+Object.keys(TG).forEach(id=>$('#'+id).onchange=e=>{settings[TG[id]]=e.target.checked;saveSettings();refreshMute();refreshMapBtns();updateMarker();if(id==='muteChk'&&e.target.checked)clearVoice();if(id==='awakeChk'){if(e.target.checked)keepAwake();else try{wake&&wake.release()}catch(err){}}if(id==='freeAlert'||id==='osmChk'){FREE.c=null;FREE.t=0;if(!settings.freeAlert)FREE.hz=[];drawMapObjects()}});
 // các thanh trượt
 function bindRange(id,key,scale,fmt){const el=$('#'+id),out=$('#'+id+'Out');el.oninput=()=>{settings[key]=+el.value/scale;out.textContent=fmt(settings[key]);saveSettings()}}
 bindRange('vol','vol',100,v=>Math.round(v*100)+'%');bindRange('rate','rate',100,v=>v.toFixed(2).replace(/0$/,'')+'×');
@@ -2622,7 +2682,7 @@ bindRange('overTol','overTol',1,v=>'+'+v+' km/h');bindRange('overEvery','overEve
 $('#vol').addEventListener('change',()=>say('Âm lượng thử nghiệm','nav',true));
 $('#alertDist').onchange=e=>{settings.alertDist=+e.target.value;saveSettings()};
 document.querySelectorAll('[data-lim]').forEach(b=>b.onclick=()=>{const k=b.dataset.lim;settings[k]=clamp(settings[k]+(+b.dataset.d),20,120);saveSettings();refreshSheet()});
-if(!VOICE_SETS[settings.voiceSet]){settings.voiceSet='bac';saveSettings()}$('#voiceSetSel').value=settings.voiceSet;$('#voiceSetSel').onchange=e=>{settings.voiceSet=e.target.value;saveSettings();unlockAudio();say(testText(),'alert',true)};
+if(!Object.keys(VOICE_SETS[settings.voiceSet]||{}).length){settings.voiceSet='bac';saveSettings()}$('#voiceSetSel').value=settings.voiceSet;$('#voiceSetSel').onchange=e=>{settings.voiceSet=e.target.value;saveSettings();unlockAudio();say(testText(),'alert',true)};
 $('#voiceSel').onchange=e=>{settings.voiceURI=e.target.value;saveSettings();say('Xin chào, đây là giọng đọc đã chọn','nav',true)};
 $('#testVoice').onclick=()=>{unlockAudio();beep(true);say(testText(),'alert',true)};
 // danh sách loại cảnh báo
@@ -2711,7 +2771,7 @@ if(!LS.get('dd.vml2',false)){Object.assign(settings,{view:'map',map3d:true,sat:f
   try{const x=await goongAsk(p);m.textContent=`Goong trả lời: ${x.name||'(không có tên đường)'} · ${x.speed?x.speed+' km/h':'không có tốc độ'}${S.pos?'':' (điểm thử ở TP. Vinh)'}`}
   catch(e){m.textContent=e.status?e.message+'. Kiểm tra lại key.':'Không gọi được Goong. Kiểm tra mạng, hoặc Goong không cho trang web gọi trực tiếp.'}};}
 /* ===== Nơi đã lưu, báo sự cố, đường khác (kiểu VietMap Live) ===== */
-const PL=Object.assign({home:null,work:null,fav:[]},LS.get('dd.places',{}));const savePL=()=>LS.set('dd.places',PL);
+const PL=Object.assign({home:null,work:null,fav:[]},LS.get('dd.places',{}));const savePL=()=>LS.set('dd.places',PL);if(!Array.isArray(PL.fav))PL.fav=[];
 function renderChips(){const c=$('#chips');c.innerHTML='';
  const add=(t,pl,go)=>{const b=document.createElement('button');b.textContent=t;b.className='chip'+(pl?'':' off');b.onclick=go||(()=>chooseDest(pl));c.appendChild(b)};
  add('🏠 Nhà',PL.home,()=>PL.home?chooseDest(PL.home):openPick('home'));if(PL.home)add('✎',PL.home,()=>openPick('home'));add('🏢 Cơ quan',PL.work,()=>PL.work?chooseDest(PL.work):openPick('work'));if(PL.work)add('✎',PL.work,()=>openPick('work'));
@@ -2855,7 +2915,7 @@ $('#stage').appendChild(Object.assign(document.createElement('button'),{id:'altB
  if(!S.route||!S.dest)return;if(ALT.n<2){toast('Không có đường khác cho điểm đến này',4);return}
  ALT.i=(ALT.i+1)%ALT.n;
  const old=S.route,dest=S.dest;
- try{const R=await computeRoute(S.pos||old.coords[0],dest,remVia());if(S.route!==old)return;applyRoute(R,dest,false);loadRouteData(R,true);
+ try{const R=await computeRoute(S.preview?old.coords[0]:S.pos||old.coords[0],dest,remVia());if(S.route!==old)return;applyRoute(R,dest,false);if(S.sim)S.simS=0;loadRouteData(R,true);
   toast(`Đường ${ALT.i+1}/${ALT.n}: ${(R.total/1000).toFixed(1)} km, ${Math.round(R.duration/60)} phút`,6,'good')}catch(e){toast('Không tính được đường khác',4,'bad')}}}));
 $('#panel').appendChild(Object.assign(document.createElement('button'),{id:'simBtn',type:'button',textContent:'▶ Chạy thử',title:'Chạy thử',onclick:()=>setSim(!S.sim)}));
 /* Bật/tắt chạy thử, kể cả khi đã chọn xong tuyến đường */
@@ -2869,7 +2929,7 @@ function setSim(on){
   if(!S.arrived&&S.dest&&!S.preview)LS.set('dd.resume',{dest:{lat:S.dest.lat,lon:S.dest.lon,name:S.dest.name||''},via:remVia(),t:Date.now()});
   if(S.realPos)handlePos(Object.assign({},S.realPos,{speed:0}));
   restartGPS();toast('Đã dừng chạy thử, dùng GPS thật',3);
- }else toast(on?'Chạy thử bật: chọn điểm đến để xe tự chạy theo lộ trình':'Đã tắt chạy thử',4);
+ }else{if(!on)S.sim=false;toast(on?'Chạy thử bật: chọn điểm đến để xe tự chạy theo lộ trình':'Đã tắt chạy thử',4)}
  refreshQuick();refreshSimBtn();
 }
 function refreshSimBtn(){const b=$('#simBtn');if(b)b.textContent=S.sim?'⏸ Dừng thử':'▶ Chạy thử'}
@@ -2897,6 +2957,8 @@ function poiKind(t){const a=t.amenity||'',rel=t.religion||'';
  if(a==='community_centre')return['🏛️','Nhà văn hóa'];
  if(a==='library')return['📚','Thư viện'];
  if(t.office)return['🏢','Đơn vị'];
+ if(t.man_made==='works'||t.industrial||t.craft||t.landuse==='industrial')return['🏭','Xưởng, nhà máy'];
+ if(/^(car_repair|motorcycle_repair|tyres)$/.test(t.shop||''))return['🔧','Xưởng sửa xe'];
  if(t.tourism==='museum')return['🏛️','Bảo tàng'];
  if(/^(hotel|guest_house|motel)$/.test(t.tourism||''))return['🏨','Khách sạn, nhà nghỉ'];
  if(/^(park|stadium|sports_centre)$/.test(t.leisure||''))return['🌳','Công viên, sân vận động'];
@@ -2909,8 +2971,8 @@ async function loadPoi(){
  POI.busy=true;POI.t=now;const at={lat:p.lat,lon:p.lon},a=`(around:1500,${at.lat.toFixed(5)},${at.lon.toFixed(5)})`;
  try{
   const ask=b=>overpass(`[out:json][timeout:20];(${b});out center tags 800;`);
-  const conv=j=>(j.elements||[]).map(e=>{const t=e.tags||{},c=e.center||e,k=poiKind(t);return{lat:c.lat,lon:c.lon,name:t['name:vi']||t.name||k[1],icon:k[0],pr:/^(🏫|🏥|👮|🚒|⚖️|🛒)$/.test(k[0])||t.office==='government'||t.amenity==='townhall'?0:/^(🏨|🏪|🏢)$/.test(k[0])?2:1,named:!!(t['name:vi']||t.name)}}).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
-  const first=conv(await ask(`nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|police|townhall|courthouse|marketplace|fuel|fire_station)$"]${a};nwr["amenity"~"^(bank|post_office|pharmacy|place_of_worship|community_centre|library|bus_station)$"]["name"]${a};nwr["office"]["name"]${a};nwr["shop"~"^(supermarket|mall|convenience|department_store)$"]["name"]${a};`));
+  const conv=j=>(j.elements||[]).map(e=>{const t=e.tags||{},c=e.center||e,k=poiKind(t);return{lat:c.lat,lon:c.lon,name:t['name:vi']||t.name||k[1],icon:k[0],pr:/^(🏫|🏥|👮|🚒|⚖️|🛒)$/.test(k[0])||t.office==='government'||t.amenity==='townhall'?0:/^(🏨|🏪|🏢|🏭|🔧)$/.test(k[0])?2:1,named:!!(t['name:vi']||t.name)}}).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
+  const first=conv(await ask(`nwr["amenity"~"^(school|kindergarten|college|university|hospital|clinic|police|townhall|courthouse|marketplace|fuel|fire_station)$"]${a};nwr["amenity"~"^(bank|post_office|pharmacy|place_of_worship|community_centre|library|bus_station)$"]["name"]${a};nwr["office"]["name"]${a};nwr["shop"~"^(supermarket|mall|convenience|department_store)$"]["name"]${a};nwr["craft"]["name"]${a};nwr["man_made"="works"]["name"]${a};nwr["industrial"]["name"]${a};nwr["landuse"="industrial"]["name"]${a};nwr["shop"~"^(car|car_repair|car_parts|tyres|motorcycle|motorcycle_repair|trade|hardware)$"]["name"]${a};`));
   POI.list=first;drawPoi();
   try{POI.list=first.concat(conv(await ask(`nwr["amenity"~"^(social_facility|public_building)$"]["name"]${a};nwr["tourism"~"^(hotel|guest_house|motel|museum)$"]["name"]${a};nwr["leisure"~"^(park|stadium|sports_centre)$"]["name"]${a};nwr["historic"]["name"]${a};`)))}catch(e){}
   LS.set('dd.poi',POI.list.slice(0,600));
@@ -3057,7 +3119,7 @@ $('#updDays').onchange=e=>{settings.updateDays=+e.target.value;saveSettings()};
 $('#remoteUrl').onchange=e=>{settings.remoteUrl=e.target.value.trim();saveSettings();refreshRemote(true)};
 $('#remoteNow').onclick=()=>{autoUpdateAll(true,true)};
 $('#enableCompass').onclick=async()=>{await enableCompass();toast(compassOn?'Đã bật la bàn':'Không bật được la bàn',3)};
-$('#resetSet').onclick=()=>{if(confirm('Đặt lại toàn bộ cài đặt về mặc định? Danh sách camera của bạn được giữ nguyên.')){try{localStorage.removeItem('dd.settings3');localStorage.removeItem('dd.satOn')}catch(e){}location.reload()}};
+$('#resetSet').onclick=()=>{if(confirm('Đặt lại toàn bộ cài đặt về mặc định? Danh sách camera của bạn được giữ nguyên.')){try{localStorage.removeItem('dd.settings3')}catch(e){}location.reload()}};
 const reloadNew=()=>{const b=appBase();location.replace(/^https?:/.test(location.protocol)?location.pathname+'?v='+Date.now():(b?b+'index.html?v='+Date.now():location.href))};
 $('#updBar').onclick=reloadNew;
 {const vt=$('#verTxt');if(vt)vt.textContent=APP_BUILD+' ('+fmtBuild(APP_BUILD)+')';const vb=$('#verBtn');if(vb)vb.onclick=async()=>{vb.disabled=true;vb.dataset.res='';vb.textContent='Đang kiểm tra…';setVerMsg('Đang hỏi máy chủ có bản mới không…');const vn=$('#verNow');if(vn)vn.hidden=true;try{await checkAppUpdate(true)}finally{vb.disabled=false;if(!vb.dataset.res)vb.textContent='Kiểm tra bản mới ngay'}};const vn0=$('#verNow');if(vn0)vn0.onclick=()=>{setVerMsg('Đang tải bản mới…');reloadNew()}}
@@ -3073,7 +3135,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
  if(q==='settings')openSheet();
  else if(q==='cams')openAt('#secAlerts');
  else if(q==='device')openAt('#secDevice');
- else if(q==='mute'){settings.muted=!settings.muted;saveSettings();refreshMute();if(settings.muted)sayClear()}
+ else if(q==='mute'){settings.muted=!settings.muted;saveSettings();refreshMute();if(settings.muted)clipStop();try{speechSynthesis.cancel()}catch(e){}}
  else if(q==='sim'){$('#sheet').hidden=true;setSim(!S.simWanted)}
 });
 const openHome=()=>{$('#home').classList.remove('shut','mini')},shutHome=()=>{$('#q').blur();$('#home').classList.remove('searching');$('#home').classList.add('shut')};
@@ -3101,7 +3163,7 @@ function voiceCmd(q){
 $('#micBtn').onclick=()=>{
  if(!SR){toast('Thiết bị này chưa hỗ trợ tìm bằng giọng nói. Bạn dùng micro trên bàn phím nhé',6,'bad');return}
  if(rec){rec.stop();return}
- try{sayClear()}catch(e){}
+ try{clipStop()}catch(e){}
  openHome();$('#home').hidden=false;const box=FIELD==='from'?$('#qFrom'):$('#q');let heard='';
  rec=new SR();rec.lang='vi-VN';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
  rec.onstart=()=>{$('#micBtn').classList.add('on');$('#home').classList.remove('mini');toast('Đang nghe, ví dụ: "đi Hồ Gươm" hoặc "từ Vinh đến Cửa Lò"',5)};

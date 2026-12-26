@@ -931,7 +931,12 @@ function clipKeys(text){
   const w=seg.trim().split(/\s+/).filter(Boolean);
   for(let i=0;i<w.length;){
    let j=w.length;while(j>i&&!VOICE_SETS.bac[w.slice(i,j).join(' ')])j--;
-   if(j>i){keys.push(w.slice(i,j).join(' '));i=j}else i++;
+   if(j>i){
+    const k=w.slice(i,j).join(' ');
+    /* số đứng một mình ghép ngay sau chữ thường nghe dính/khó rõ: chêm khoảng nghỉ ngắn trước số */
+    if(/^\d+$/.test(k)&&keys.length&&keys[keys.length-1])keys.push('');
+    keys.push(k);i=j;
+   }else i++;
   }
   if(keys.length&&keys[keys.length-1])keys.push('');
  }
@@ -1125,7 +1130,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- Tìm địa điểm ---------- */
 let qT=0,qSeq=0;
-let FIELD='to',FROM=null,TO=null;
+let FIELD='to',FROM=null,TO=null,RESUMING=false;
 /* Đặt địa điểm vào ô đang chọn: ô Điểm đi chỉ ghi nhận, ô Điểm đến thì tính đường */
 function pickPlace(pl){
  clearTimeout(qT);qSeq++;remember(pl);$('#home').classList.remove('searching');$('#res').innerHTML='';
@@ -1513,7 +1518,8 @@ const EXC=()=>{const a=[];if(settings.avoidToll)a.push('toll');if(settings.avoid
 let CHOOSING=false;
 async function chooseDest(d){
  if(CHOOSING){toast('Đang tính đường, vui lòng chờ rồi chọn lại',4);return}CHOOSING=true;
- shutHome();toast('Đang tính đường tới '+(d.name||'điểm đến')+'…',8);
+ const resuming=RESUMING;RESUMING=false;
+ shutHome();toast((resuming?'Đang tính lại đường để tiếp tục hành trình đến ':'Đang tính đường tới ')+(d.name||'điểm đến')+'…',8);
  try{
   ALT.i=0;
   unlockAudio();enableCompass();
@@ -1532,12 +1538,12 @@ async function chooseDest(d){
   }
   S.sim=S.simWanted;
   if(!from)from=LAST||{lat:21.0285,lon:105.8542};
-  try{await beginRoute(from,d)}catch(e){S.preview=wasPreview;if(!S.route)S.sim=false;box.innerHTML='<div class="hint">Không tính được đường đi. Kiểm tra mạng hoặc chọn điểm đến khác.</div>';toast('Không tính được đường đi. Kiểm tra mạng',6,'bad')}
+  try{await beginRoute(from,d,resuming)}catch(e){S.preview=wasPreview;if(!S.route)S.sim=false;box.innerHTML='<div class="hint">Không tính được đường đi. Kiểm tra mạng hoặc chọn điểm đến khác.</div>';toast('Không tính được đường đi. Kiểm tra mạng',6,'bad')}
  }finally{CHOOSING=false}
 }
-async function beginRoute(from,d){
+async function beginRoute(from,d,resuming){
  const R=await computeRoute(from,d,VIA.slice());
- applyRoute(R,d,true);
+ applyRoute(R,d,true,resuming);
  if(!S.sim&&!S.preview)LS.set('dd.resume',{dest:{lat:d.lat,lon:d.lon,name:d.name||''},via:VIA.slice(),t:Date.now()});
  loadRouteData(R,false);
 }
@@ -1546,14 +1552,14 @@ function loadRouteData(R,quiet){
 fetchOSM(R,part=>{if(S.route===R){S.hz=matchHazards(R,allUser().concat(part));drawMapObjects()}}).then(list=>{if(S.route!==R)return;S.hz=matchHazards(R,allUser().concat(list));drawMapObjects();const n=S.hz.filter(h=>h.src==='osm').length;if(n&&!quiet)toast(`Đã nạp ${n} camera, biển báo từ OpenStreetMap`,4,'good')});
  fetchZones(R).then(z=>{if(S.route!==R)return;S.zones=z;drawMapObjects();if(z.length&&!quiet)toast(`Có ${z.length} khu vực cần chú ý trên đường: hầm, cầu, khu dân cư`,5,'good')});
 }
-function applyRoute(R,d,first){
+function applyRoute(R,d,first,resuming){
  S.route=R;S.dest=d;S.viaDone=0;S.idx=0;S.along=0;S.stepI=0;S.off=0;S.arrived=false;DS.s=null;S.match=null;S.ann=new Set();S.rerouting=false;
- S.hz=matchHazards(R,allUser());S.zones=[];S.inZone=null;S.inSet=new Set();S.lookBearing=null;progT=0;
+ S.hz=matchHazards(R,allUser());S.zones=[];S.inZone=null;S.inSet=new Set();S.wasUrban=null;S.lookBearing=null;progT=0;
  if(first){
   toast('');$('#home').hidden=true;$('#panel').hidden=false;$('#sign').hidden=false;S.mode=S.sim?'map':viewPref();S.follow=true;$('#locate').hidden=true;applyMode();keepAwake();
   if(S.sim){S.simS=0;S.simV=0;startSim()}
   refreshSimBtn();
-  say('Bắt đầu dẫn đường','nav');
+  say(resuming?'Tiếp tục hành trình đến '+(d.name||'điểm đã chọn'):'Bắt đầu dẫn đường','nav');
  }
  drawMapObjects();
  if(S.preview&&!S.sim){S.follow=false;S.panT=Date.now();$('#locate').hidden=false;showPreview(R)}
@@ -1619,7 +1625,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261226.1130/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261226.2030/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -2002,13 +2008,18 @@ function navUpdate(){
   if(S.along>=z.start&&z.end-z.start>=250&&de>20&&de<=200&&R.total-z.end>50&&LEAVE_SAY[z.type]&&!S.ann.has(k+'c')){S.ann.add(k+'c');const t=LEAVE_SAY[z.type]+`, còn ${r10(de)} mét`;toast(t,5);say(t,'alert');S.lastAnn=Date.now()}
  }
  {const cur=new Set(S.zones.filter(z=>S.along>=z.start&&S.along<=z.end).map(z=>z.type)),was=S.inSet||new Set();S.inSet=cur;
-  if(alertOn('resid')){
-   if(cur.has('resid')&&!was.has('resid')){const t=`Đang vào khu dân cư, giới hạn ${settings.urbanLimit}`;toast(t,5);say(t,'alert')}
-   else if(!cur.has('resid')&&was.has('resid')){toast('Đã ra khỏi khu dân cư',3,'good');say('Đã ra khỏi khu dân cư','alert')}
-  }
   if(alertOn('tunnel')&&!cur.has('tunnel')&&was.has('tunnel')){toast('Đã ra khỏi hầm',3,'good');say('Đã ra khỏi hầm','alert')}
  }
  S.inZone=inz;
+ /* Chỉ báo "vào/ra khu dân cư" đúng theo tốc độ thực sự đang áp dụng (isUrban), để không nói một đằng mà số km/h lại một nẻo khi biển báo đã nhận diện ghi đè khác với vùng OSM */
+ if(alertOn('resid')){
+  const nowUrban=isUrban();
+  if(S.wasUrban!=null&&nowUrban!==S.wasUrban){
+   if(nowUrban){const t=`Đang vào khu dân cư, giới hạn ${settings.urbanLimit}`;toast(t,5);say(t,'alert')}
+   else{toast('Đã ra khỏi khu dân cư',3,'good');say('Đã ra khỏi khu dân cư','alert')}
+  }
+  S.wasUrban=nowUrban;
+ }
  // bước rẽ
  const st=R.steps[S.stepI],sd=st.along-S.along;
  if(st.type!=='arrive'){
@@ -3245,7 +3256,7 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  const r=LS.get('dd.resume',null);if(!r||!r.dest||Date.now()-r.t>6*3600*1000){if(r)LS.set('dd.resume',null);return}
  const bar=$('#resumeBar');$('#resumeGo').textContent='▶ Tiếp tục hành trình đến '+(r.dest.name||'điểm đã chọn');
  const tm=setInterval(()=>{if(S.route){clearInterval(tm);bar.hidden=true;return}if(S.pos)bar.hidden=false},1500);
- $('#resumeGo').onclick=()=>{clearInterval(tm);bar.hidden=true;if(!S.pos){toast('Đang chờ GPS…',3);return}VIA.length=0;(r.via||[]).forEach(v=>VIA.push(v));renderVia();chooseDest(r.dest)};
+ $('#resumeGo').onclick=()=>{clearInterval(tm);bar.hidden=true;if(!S.pos){toast('Đang chờ GPS…',3);return}VIA.length=0;(r.via||[]).forEach(v=>VIA.push(v));renderVia();RESUMING=true;chooseDest(r.dest)};
  $('#resumeX').onclick=()=>{clearInterval(tm);bar.hidden=true;LS.set('dd.resume',null)};
 })();
 /* Tra cứu phạt nguội: chép biển số rồi mở trang chính thức của Cục CSGT (trang yêu cầu mã xác nhận nên không tra thay được) */

@@ -1213,7 +1213,7 @@ async function photonSearch(q){
  const r=await fetch(`https://photon.komoot.io/api/?limit=10&bbox=102,8,110,23.5${near}&q=${encodeURIComponent(q)}`,{signal:withTimeout(8000)});
  if(!r.ok)throw new Error('photon');
  const j=await r.json();
- return (j.features||[]).filter(f=>!f.properties.countrycode||f.properties.countrycode==='VN').map(f=>{const x=f.properties,road=[x.housenumber,x.street].filter(Boolean).join(' '),name=x.name||road||x.city||'';
+ return (j.features||[]).filter(f=>f.geometry&&f.geometry.coordinates&&(!f.properties.countrycode||f.properties.countrycode==='VN')).map(f=>{const x=f.properties,road=[x.housenumber,x.street].filter(Boolean).join(' '),name=x.name||road||x.city||'';
   const sub=[...new Set([road,x.locality,x.district,x.city,x.county,x.state].filter(v=>v&&v!==name))].slice(0,4).join(', ');
   return{lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],name,sub}}).filter(x=>x.name);
 }
@@ -1221,7 +1221,7 @@ async function nomSearch(q){
  let vb='';if(S.pos)vb=`&viewbox=${(S.pos.lon-1.5).toFixed(3)},${(S.pos.lat+1.5).toFixed(3)},${(S.pos.lon+1.5).toFixed(3)},${(S.pos.lat-1.5).toFixed(3)}`;
  const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=vn&accept-language=vi&addressdetails=0${vb}&q=${encodeURIComponent(q)}`,{signal:withTimeout(10000)});
  if(!r.ok)throw new Error('nominatim');
- return (await r.json()).map(it=>{const parts=it.display_name.split(', ');return{lat:+it.lat,lon:+it.lon,name:it.name||parts[0],sub:parts.slice(1,5).join(', ')}});
+ return (await r.json()).filter(it=>it&&it.lat!=null&&it.lon!=null&&it.display_name).map(it=>{const parts=it.display_name.split(', ');return{lat:+it.lat,lon:+it.lon,name:it.name||parts[0],sub:parts.slice(1,5).join(', ')}});
 }
 /* Gợi ý của Goong (dữ liệu Việt Nam), chỉ dùng khi người dùng đã dán key REST trong Cài đặt */
 async function goongSearch(q){
@@ -1243,9 +1243,18 @@ async function geoSearch(q,full){
  const order=full?[nomSearch,photonSearch]:[photonSearch];let ok=false;
  if(GOONG.key){try{const l=await goongSearch(q);if(l.length){if(full)l[0]=await goongDetail(l[0]);return{list:l,approx:false}}}catch(e){}}
  const tries=[q],bare=q.replace(/^(số\s+)?\d+[a-z]?([\/-]\d+[a-z]?)*[\s,]+(?=\D)/i,'');if(full&&bare!==q&&bare.length>3)tries.push(bare);
- for(const t of tries)for(const f of order){try{const l=await f(t);ok=true;if(l.length)return{list:l,approx:t!==q}}catch(e){}}
- if(!ok)throw new Error('net');
- return{list:[],approx:false};
+ /* Gộp kết quả từ các nguồn (Nominatim + Photon) thành một danh sách để người dùng tự chọn, thay vì chỉ lấy nguồn đầu tiên trả lời */
+ const merged=[];let usedBare=false;
+ for(const t of tries){
+  for(const f of order){
+   try{const l=await f(t);ok=true;
+    for(const pl of l){if(merged.some(m=>dist(m,pl)<40))continue;merged.push(pl);if(t!==q)usedBare=true}
+   }catch(e){}
+  }
+  if(merged.length)break;
+ }
+ if(!ok&&!merged.length)throw new Error('net');
+ return{list:merged.slice(0,8),approx:usedBare};
 }
 async function searchPlaces(q,go){
  $('#home').classList.remove('mini');$('#home').classList.add('searching');const id=++qSeq;
@@ -1255,9 +1264,9 @@ async function searchPlaces(q,go){
   const box=showSaved(q);
   if(!j.length){
    const h=document.createElement('div');h.className='hint';h.textContent='Không tìm thấy. Thử thêm tên phường, xã hoặc tỉnh.';
-   if(go&&box.firstElementChild){box.firstElementChild.click();return}
    box.appendChild(h);if(go){openHome();toast('Không tìm thấy “'+q+'”',5,'bad')}return}
-  if(go){const pl=j[0];toast((approx?'Không thấy đúng số nhà, chọn ':'Đã chọn ')+pl.name,approx?7:3,approx?'bad':'good');pickPlace(pl);return}
+  /* Luôn hiện danh sách để người dùng tự chọn đúng nơi, kể cả khi chỉ có 1 kết quả - không bao giờ tự nhảy đến một nơi */
+  if(go)toast(approx?'Không thấy đúng số nhà, đây là các vị trí gần nhất':('Có '+j.length+' kết quả, hãy chọn đúng nơi bạn cần'),approx?7:5,approx?'bad':undefined);
   j.forEach(pl=>{const nm=pl.name,sub=pl.sub;
    const w=document.createElement('div');w.className='sgw';w.appendChild(rowBtn(nm,sub,pl));
    const r2=document.createElement('div');r2.className='sv';[['Nhà','home'],['Cơ quan','work'],['★ Lưu','fav'],['+ Điểm dừng','via']].forEach(([l,k])=>{const x=document.createElement('button');x.type='button';x.textContent=l;x.onclick=async()=>{if(pl.placeId&&pl.lat==null){try{Object.assign(pl,await goongDetail(pl))}catch(e){toast('Không lấy được toạ độ, thử lại',4,'bad');return}}if(k==='via'){addVia(pl);return}if(k==='fav')PL.fav=PL.fav.filter(f=>dist(f,pl)>30).concat(pl).slice(-6);else PL[k]=pl;savePL();renderChips();toast('Đã lưu '+l+': '+nm,3,'good')};r2.appendChild(x)});
@@ -1640,7 +1649,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261225.1230/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261226.1030/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -2041,7 +2050,7 @@ function navUpdate(){
 }
 function roadState(t){
  const h=t.highway||'',kind=h==='motorway'||t.expressway==='yes'?'mw':h==='motorway_link'?'link':'road';
- const dv=/^(trunk|primary|secondary)$/.test(h)&&t.oneway==='yes'&&t.junction!=='roundabout';
+ const dv=S.divOsm; /* dùng chung điều kiện đã tính ở matchRoad() để nhãn UI và số km/h luôn khớp nhau */
  const was=S.roadKind,wasDv=S.roadDv;S.roadKind=kind;S.roadDv=dv;S.onMw=kind==='mw'||(kind==='link'&&S.onMw);
  if(S.route&&S.zones.some(z=>z.type==='motorway'||z.type==='divided'))return;
  if(alertOn('motorway')){
@@ -2094,9 +2103,20 @@ function matchRoad(){
  RC.id=e.id;RC.dir=dir;S.roadName=(goongLim()&&GOONG.name)||t.name||t.ref||'';
  const mine=USERLIM[e.id+dir],tag=parseLim(t['maxspeed:'+(best.back?'backward':'forward')]||t.maxspeed);
  S.osmLimit=mine||tag;S.limSrc=mine?'user':tag?'map':null;
- /* đường đôi, hoặc một chiều từ 2 làn: mức ước tính cao hơn 10 km/h */
+ /* đường đôi (2 làn cùng chiều), hoặc 2 đường 1 chiều ngược nhau cùng tên/số hiệu chạy song song sát nhau (đường đôi thật dù mỗi bên 1 làn): mức ước tính cao hơn 10 km/h */
  const ow=t.oneway==='yes'||t.oneway==='1',lanes=parseInt(t.lanes,10);
- S.divOsm=t.dual_carriageway==='yes'||(ow&&t.junction!=='roundabout'&&(lanes>=2||(!lanes&&/^(trunk|primary|secondary)$/.test(t.highway))));
+ let divided=t.dual_carriageway==='yes'||(ow&&lanes>=2);
+ if(!divided&&ow&&t.junction!=='roundabout'&&/^(trunk|primary|secondary)$/.test(t.highway||'')&&(t.name||t.ref)){
+  const key=t.name||t.ref;
+  for(const o of RC.ways){
+   if(o===e)continue;const ot=o.tags||{};
+   if((ot.oneway!=='yes'&&ot.oneway!=='1')||(ot.name||ot.ref)!==key)continue;
+   const og=o.geometry;if(!og)continue;
+   for(let k=1;k<og.length;k++){if(projSeg(p,og[k-1],og[k]).d<45){divided=true;break}}
+   if(divided)break;
+  }
+ }
+ S.divOsm=divided;
  if(S.speed>10){
   const no=t.overtaking==='no'||t['overtaking:'+(best.back?'backward':'forward')]==='no';
   if(alertOn('nov')){if(no&&!S.noOv){toast('Đoạn đường cấm vượt',6,'bad');say('Đoạn đường cấm vượt','alert')}else if(!no&&S.noOv){toast('Đã hết đoạn đường cấm vượt',4,'good');say('Đã hết đoạn đường cấm vượt','alert')}}

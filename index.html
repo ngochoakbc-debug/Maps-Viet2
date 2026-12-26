@@ -234,20 +234,6 @@ html[data-layout="portrait"] .app{max-width:560px}
 .stage.idle .maplibregl-ctrl-bottom-right{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
 .stage.idle .toast{bottom:190px}
 .sndbar{position:absolute;left:50%;transform:translateX(-50%);top:58%;z-index:700;background:#f2b01e;color:#2a1b00;font-weight:800;font-size:15px;padding:13px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-#hud{position:fixed;inset:0;z-index:2000;background:#000;color:#fff}
-.hudIn{position:absolute;inset:0;bottom:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center;padding:12px}
-.hudIn.flip{transform:scaleY(-1)}
-.hudNav{display:flex;align-items:center;gap:16px;font-size:min(10vw,9vh);color:#5dff9b;min-height:1.2em}
-.hudNav svg{width:min(20vw,16vh);height:min(20vw,16vh);display:block}
-.hudNav svg *{stroke:#5dff9b}
-.hudRow{display:flex;align-items:center;gap:7vw}
-.hudSpd b{display:block;font-size:min(36vw,32vh);line-height:.9;font-variant-numeric:tabular-nums}
-.hudSpd i{font-style:normal;font-size:18px;color:#9fb3c8}
-.hudSpd.over{color:#ff5047}
-.hudLim{width:min(26vw,20vh);height:min(26vw,20vh);border-radius:50%;border:min(3vw,2.2vh) solid #ff3b30;display:grid;place-items:center;font-weight:800;font-size:min(11vw,9vh)}
-.hudWarn{font-size:min(6vw,5vh);color:#ffd24a;font-weight:700;min-height:2.4em}
-.hudBtns{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;justify-content:center}
-.hudBtns button{background:#1c2d3c;border-radius:12px;padding:12px 18px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.hz.near svg{animation:none}}
 </style>
 <style id="carcss">
@@ -417,9 +403,6 @@ html .app .home.searching{max-height:85%}
 #mapSrc,#mapKey{background:#fff!important;color:#0b2a4a!important;font-weight:700;font-size:14px;border:2px solid #1a73e8;border-radius:10px;padding:9px 6px;min-width:0;max-width:62%;text-overflow:ellipsis}
 #mapSrc option{background:#fff;color:#0b2a4a}
 #mapKey::placeholder{color:#5b6b7b;font-weight:400}
-body.hud #map,body.hud #cam{opacity:.12!important}
-body.hud .stage{background:#000}
-body.hudmirror .stage{transform:scaleY(-1)}
 </style>
 <style>.res .sg{display:block;width:100%;text-align:left;padding:10px 8px 10px 34px;position:relative;border-bottom:1px solid #dde3ee}.res .sg::before{content:'\1F4CD';position:absolute;left:8px;top:11px;font-size:16px}.res .sg span{display:block;white-space:normal}.res .sgw{display:block}.res .sgw .sv{display:flex;gap:6px;padding:0 0 8px 34px}</style><style>.fromrow{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:10px 14px;border-radius:12px;background:#f3f5f9;color:#1a2433;font-weight:600}.fromrow .dg{width:10px;height:10px;border-radius:50%;background:#34c76b;flex:none}.tobox{position:relative}.qrow{display:flex;gap:6px;margin:8px 0}.qrow button{flex:1;padding:10px 4px;border-radius:12px;background:#fff;border:1px solid #dde3ee;color:#1a2433;font-weight:600;font-size:13.5px}</style><style>.stage.over #limit::after{margin-top:calc(14px*var(--u))}</style><style>#sheet .btn{white-space:normal;line-height:1.25;text-align:center;box-sizing:border-box;max-width:100%}#sheet .box>.btn{display:block;width:100%;margin-top:8px}#sheet .box{grid-template-columns:minmax(0,1fr)}</style><style>.home .frombox{display:flex;align-items:center;gap:8px}.home .frombox i{flex:none;width:12px;height:12px;border-radius:50%;background:#1f7bff;margin:0 5px}.home .frombox input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:11px 0}html .app .home.searching{max-height:88%!important}@media (min-width:700px) and (max-height:700px){#stage .right .rbtn{height:46px!important;min-height:0!important;margin-top:0!important;margin-bottom:0!important}#stage .right,#stage .right>div{gap:6px!important}}#swapBtn{flex:none;border:0;background:#eef1f5;color:#16202b;border-radius:10px;font-size:20px;padding:6px 12px}</style>
 </head>
@@ -432,7 +415,6 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 .resume #resumeGo{flex:1;background:#14803c;color:#fff;font-weight:700;font-size:14px;padding:11px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:left}
 .resume #resumeX{flex:none;background:#2b3846;color:#fff;font-weight:700;padding:0 16px;border-radius:12px}.resume[hidden]{display:none}
 .stage.nomap{background:#05090f}.stage.nomap #locate,.stage.nomap #b3d,.stage.nomap #bNorth{display:none!important}
-#bNoMap.on{background:#1f7bff;color:#fff}
 .lws{display:flex;flex-direction:column;gap:calc(6px*var(--u,1));align-items:flex-start;margin-top:calc(8px*var(--u,1))}
 .lw{background:rgba(10,20,32,.9);color:#fff;border-left:calc(5px*var(--u,1)) solid #f5a623;padding:calc(6px*var(--u,1)) calc(10px*var(--u,1));border-radius:calc(10px*var(--u,1));font-weight:700;font-size:calc(14px*var(--u,1));line-height:1.25;max-width:calc(230px*var(--u,1));box-shadow:0 2px 8px #0006}.lw.hasIco{display:flex;align-items:center;gap:calc(7px*var(--u,1))}.lwi{flex:none;line-height:0}.lwi svg{width:calc(26px*var(--u,1));height:calc(26px*var(--u,1));display:block}
 .lw.bad{border-color:#ff453a;background:rgba(150,18,18,.94)}.lw.good{border-color:#32d74b}
@@ -497,7 +479,6 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
     <div class="right">
       <div class="seg"><button id="mAR" aria-pressed="true">AR</button><button id="mMap" aria-pressed="false">Bản đồ 3D</button></div>
       <button class="rbtn" id="b3d" hidden aria-label="Bật tắt 3D">3D</button>
-      <button class="rbtn" id="bNoMap" aria-label="Không bản đồ: chỉ hiện biển báo, tiết kiệm pin" title="Không bản đồ">🗺️</button>
       <button class="rbtn" id="muteBtn" aria-label="Tắt tiếng"></button>
       <button class="rbtn" id="fsBtn" aria-label="Toàn màn hình"></button>
       <button class="rbtn" id="gearBtn" aria-label="Cài đặt"></button>
@@ -534,14 +515,6 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
   </div>
 </section>
 
-<div id="hud" hidden>
-  <div class="hudIn" id="hudIn">
-    <div class="hudNav"><span id="hudArrow"></span><b id="hudDist"></b></div>
-    <div class="hudRow"><div class="hudSpd"><b id="hudV">0</b><i>km/h</i></div><div class="hudLim" id="hudL">50</div></div>
-    <div class="hudWarn" id="hudW"></div>
-  </div>
-  <div class="hudBtns"><button id="hudFlip" type="button">Lật gương</button><button id="hudClose" type="button">Đóng HUD</button></div>
-</div>
 <div class="pick" id="pick" hidden role="dialog" aria-labelledby="pickTitle">
   <div class="pickTop"><b id="pickTitle"></b><button id="pickClose" type="button" aria-label="Đóng">✕</button></div>
   <form class="pickFind" id="pickForm"><input id="pickQ" type="search" placeholder="Nhập địa chỉ hoặc toạ độ (18.67, 105.68)" autocomplete="off"><button type="submit">Tìm</button></form>
@@ -568,7 +541,6 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
 
     <div class="mylim" id="myLim"><b>Sửa tốc độ đoạn đường đang đi</b><span><button type="button" data-v="30">30</button><button type="button" data-v="40">40</button><button type="button" data-v="50">50</button><button type="button" data-v="60">60</button><button type="button" data-v="70">70</button><button type="button" data-v="80">80</button><button type="button" data-v="90">90</button><button type="button" data-v="100">100</button><button type="button" data-v="120">120</button><button type="button" data-v="0">Xoá</button></span></div>
     <button class="btn p" id="findOpen" type="button">Tìm đường, trạm xăng, chia sẻ vị trí</button>
-    <button class="btn p" id="hudOpen" type="button">Mở HUD kính lái (đặt máy trên táp-lô)</button>
 
     <div class="sec" id="secDevice">
       <h3>Thiết bị và giao diện</h3>
@@ -625,8 +597,6 @@ textarea#licIn{resize:none;overflow:hidden;height:62px;display:block;font-family
       <div class="row"><span>Đường cao tốc (tự nhận biết)</span><div class="stepper"><button data-lim="mwLimit" data-d="-10" aria-label="Giảm">−</button><output id="mwOut"></output><button data-lim="mwLimit" data-d="10" aria-label="Tăng">+</button></div></div>
       <div class="row"><span>Nguồn bản đồ nền</span><select id="mapSrc"><option value="osm">OpenStreetMap</option><option value="goong">Goong Map (cần key)</option></select></div>
       <div class="row"><span>Goong Maptiles key</span><input id="mapKey" type="text" autocomplete="off" placeholder="Dán key vào đây"></div>
-      <label class="tgl"><span>Chế độ HUD chiếu kính lái (mờ bản đồ)</span><input type="checkbox" id="hudChk"></label>
-      <label class="tgl"><span>Lật gương HUD (đặt điện thoại dưới kính)</span><input type="checkbox" id="hudMirrorChk"></label>
       <div class="row"><span>Key tốc độ Goong</span><input id="goongKey" type="password" placeholder="Dán API key" autocomplete="off" style="min-width:0;flex:1;margin-left:8px"><button id="goongTest" type="button" class="chip">Thử key</button></div>
       <div class="hint" id="goongMsg">Key chỉ lưu trên máy này.</div>
       <div class="row"><span>Loại đường đang đi</span><select id="roadSel"><option value="0">Tự động</option><option value="60">Trong khu dân cư, đường đôi: 60</option><option value="50">Trong khu dân cư, hai chiều: 50</option><option value="90">Ngoài khu dân cư, đường đôi: 90</option><option value="80">Ngoài khu dân cư, hai chiều: 80</option><option value="100">Cao tốc: 100</option></select></div>
@@ -794,7 +764,7 @@ const __startApp=()=>{
 'use strict';
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);if(v==null)return d;const x=JSON.parse(v);if(Array.isArray(d))return Array.isArray(x)?x.filter(i=>i!=null):d;if(d&&typeof d==='object')return x&&typeof x==='object'&&!Array.isArray(x)?x:d;return x}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={routeUrl:'',offlineMap:true,noMap:false,plate:'',leftIcons:true,voiceSet:'tron',clipVoice:true,safeUrban:true,spdAdj:5,limit:80,urbanLimit:50,mwLimit:100,mapTheme:'auto',muted:false,view:'auto',device:'auto',layout:'auto',uiScale:0,awake:true,freeAlert:true,osm:true,vol:1,rate:1,voiceURI:'',vNav:true,vAlert:true,vOver:true,speakSignal:true,overTol:3,overEvery:12,alertDist:300,map3d:true,northUp:false,showLoc:true,mapQuality:'max',carStyle:'car',carColor:'white',routeColor:'green',mapSrc:'osm',goongKey:'',hud:false,hudMirror:false,sat:true,terrain:false,avoidToll:false,avoidMotorway:false,avoidFerry:false,
+const DEF={routeUrl:'',offlineMap:true,noMap:false,plate:'',leftIcons:true,voiceSet:'tron',clipVoice:true,safeUrban:true,spdAdj:5,limit:80,urbanLimit:50,mwLimit:100,mapTheme:'auto',muted:false,view:'auto',device:'auto',layout:'auto',uiScale:0,awake:true,freeAlert:true,osm:true,vol:1,rate:1,voiceURI:'',vNav:true,vAlert:true,vOver:true,speakSignal:true,overTol:3,overEvery:12,alertDist:300,map3d:true,northUp:false,showLoc:true,mapQuality:'max',carStyle:'car',carColor:'white',routeColor:'green',mapSrc:'osm',goongKey:'',sat:true,terrain:false,avoidToll:false,avoidMotorway:false,avoidFerry:false,
  remoteUrl:'',autoUpdate:true,updateDays:7,camOver:true,redAssist:true,redCam:true,speakEvery:0,speakLimit:true,alerts:{onlystraight:true,onlyright:true,onlyleft:true,noright:true,noleft:true,nouturn:true,nostraight:true,crossing:true,bump:true,stop:true,giveway:true,camera:true,mobile:true,signal:true,lane:true,parking:true,restrict:true,toll:true,avgspeed:true,redlight:true,fine:true,ai:true,busLane:true,noturn:true,school:true,nopass:true,resid:true,tunnel:true,overpass:true,bridge:true,rail:true,nov:true,motorway:true,divided:true}};
 const saved=LS.get('dd.settings3',{});
 const settings=Object.assign({},DEF,saved,{alerts:Object.assign({},DEF.alerts,saved.alerts||{})});
@@ -1649,7 +1619,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261226.1030/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261226.1130/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -2647,7 +2617,6 @@ function applyMode(){
 }
 function setMode(m){S.mode=m;applyMode()}
 function refreshMapBtns(){$('#b3d').classList.toggle('on',settings.map3d);$('#b3d').textContent=settings.map3d?'3D':'2D';$('#b3d').setAttribute('aria-label',settings.map3d?'Đang xem 3D, chạm để chuyển 2D':'Đang xem 2D, chạm để chuyển 3D');}
-$('#bNoMap').onclick=()=>{settings.noMap=!settings.noMap;saveSettings();const c=$('#noMapChk');if(c)c.checked=settings.noMap;applyMode();toast(settings.noMap?'Đã tắt bản đồ. Vẫn có tốc độ, biển báo và cảnh báo':'Đã bật lại bản đồ',4,'good')};
 $('#noMapChk').addEventListener('change',()=>applyMode());
 $('#mAR').onclick=()=>setMode('ar');$('#mMap').onclick=()=>setMode('map');
 $('#b3d').onclick=()=>{settings.map3d=!settings.map3d;saveSettings();refreshMapBtns();mapSig='';applyMapStyle();S.follow=true;$('#locate').hidden=true;updateMarker()};
@@ -2671,22 +2640,6 @@ function limSource(z){
  return z.replace(' • tự động','')+' | '+(!known?'ước tính':cam?'camera':gg?'Goong':S.limSrc==='user'?'bạn đặt':'theo bản đồ');
 }
 $('#myLim').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){setMyLimit(+b.dataset.v);$('#sheet').hidden=true}};
-/* ---------- HUD kính lái ---------- */
-let hudFlip=LS.get('dd.hudFlip',true),hudIcon='';
-function hudTick(){
- if($('#hud').hidden)return;
- $('#hudIn').classList.toggle('flip',hudFlip);
- $('#hudV').textContent=$('#curV').textContent;$('#hudL').textContent=$('#limit').textContent;
- $('.hudSpd').classList.toggle('over',$('#cur').classList.contains('over'));
- const nav=!!S.route,icon=nav?$('#signIcon').innerHTML:'';
- if(icon!==hudIcon){hudIcon=icon;$('#hudArrow').innerHTML=icon}
- $('#hudDist').textContent=nav?(S.arrived?'Đã đến nơi':$('#signDist').textContent):'';
- $('#hudW').textContent=$('#camCard').hidden?'':$('#ccT').textContent;
-}
-setInterval(hudTick,200);
-$('#hudOpen').onclick=()=>{$('#sheet').hidden=true;$('#hud').hidden=false;hudTick();keepAwake()};
-$('#hudClose').onclick=()=>{$('#hud').hidden=true};
-$('#hudFlip').onclick=()=>{hudFlip=!hudFlip;LS.set('dd.hudFlip',hudFlip);hudTick()};
 
 /* ---------- Cài đặt ---------- */
 function refreshMute(){$('#muteBtn').innerHTML=settings.muted?MUT:SND;$('#muteBtn').setAttribute('aria-label',settings.muted?'Bật tiếng':'Tắt tiếng')}
@@ -3213,7 +3166,7 @@ $('#q').addEventListener('focus',()=>$('#home').classList.remove('mini'));
 /* phím tắt (máy tính) */
 addEventListener('keydown',e=>{
  const tg=e.target&&e.target.tagName;if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.key==='Escape'){closePick();$('#hud').hidden=true;$('#sheet').hidden=true;if(tg==='INPUT')e.target.blur();return}
+ if(e.key==='Escape'){closePick();$('#sheet').hidden=true;if(tg==='INPUT')e.target.blur();return}
  if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
  const k=e.key.toLowerCase();
  if(k==='s')openSheet();else if(k==='m'){$('#muteBtn').click()}else if(k==='3'){settings.map3d=!settings.map3d;saveSettings();refreshMapBtns();mapSig='';applyMapStyle()}
@@ -3242,14 +3195,10 @@ setTimeout(()=>{checkAppUpdate();maybeAuto()},4000);
    ['pointerdown','touchend','mousedown','keydown'].forEach(k=>addEventListener(k,go,true))}
  },500);
 })();
-/* ---- Nguồn bản đồ Goong và HUD chiếu kính lái ---- */
+/* ---- Nguồn bản đồ Goong ---- */
 {
  $('#mapSrc').value=settings.mapSrc||'osm';$('#mapSrc').onchange=e=>{settings.mapSrc=e.target.value;S.goongWarn=0;saveSettings()};
  $('#mapKey').value=settings.goongKey||'';$('#mapKey').onchange=e=>{settings.goongKey=e.target.value.trim();S.goongWarn=0;saveSettings()};
- const applyHud=()=>{document.body.classList.toggle('hud',!!settings.hud);document.body.classList.toggle('hudmirror',!!settings.hud&&!!settings.hudMirror)};
- $('#hudChk').checked=!!settings.hud;$('#hudMirrorChk').checked=!!settings.hudMirror;applyHud();
- $('#hudChk').onchange=e=>{settings.hud=e.target.checked;saveSettings();applyHud()};
- $('#hudMirrorChk').onchange=e=>{settings.hudMirror=e.target.checked;saveSettings();applyHud()};
 }
 /* ---- Ngoại tuyến: Service Worker lưu ứng dụng và bản đồ đã xem ---- */
 const SWC={reg:null};

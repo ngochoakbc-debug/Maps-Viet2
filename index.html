@@ -1634,7 +1634,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261227.0730/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261227.1200/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -3251,6 +3251,7 @@ function renderDiag(){
   'Dữ liệu riêng của bạn: '+remoteHz.length+' điểm; biển báo: '+allSigns().filter(h=>h.type==='speedsign').length+' biển tốc độ, '+allSigns().filter(h=>h.type!=='speedsign').length+' biển khu dân cư'+(S.sign?' · đang áp dụng biển '+HZL[S.sign.type]+(S.sign.v?' '+S.sign.v:''):''),
   'GPS: '+(S.pos?'sai số '+Math.round(S.pos.acc||0)+' m':'chưa có tín hiệu'),
   'Giới hạn đang dùng: '+curLimit()+' km/h ('+(S.osmLimit?'theo bản đồ':'ước tính')+')'+(NXT.v?`, kế tiếp ${NXT.v}${NXT.est?' (ước tính)':''}`:''),
+  'Trạng thái khu dân cư: '+(S.zoneMode?('đặt tay: '+(S.zoneMode==='urban'?'khu dân cư':'ngoài khu dân cư')):S.kdc?('theo biển báo dọc đường: hiện '+(S.kdc.in?'đang trong':'đã ra khỏi')+' khu dân cư'):S.inZone==='resid'?'theo vùng bản đồ OSM: đang trong khu dân cư':S.urbanMap?'theo lớp nền bản đồ: đang trong khu dân cư':S.urbanKnown?('theo mật độ nhà/đèn quanh xe, cập nhật '+ago(S.urbanKnown)+': có vẻ '+(S.urbanAuto?'khu dân cư':'ngoài khu dân cư')):'chưa xác định được gì quanh đây, đang dùng mặc định an toàn: '+(settings.safeUrban?'khu dân cư':'ngoài khu dân cư')),
   'Phiên bản: '+APP_BUILD].join('\n')}
 $('#diagRef').onclick=renderDiag;
 $('#diagReload').onclick=()=>{RC.c=null;RC.t=0;FREE.c=null;FREE.t=0;FORCE_UNTIL=Date.now()+60000;toast('Đang tải lại dữ liệu đường...',3);setTimeout(renderDiag,4000)};

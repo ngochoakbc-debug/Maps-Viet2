@@ -933,9 +933,12 @@ function clipKeys(text){
    let j=w.length;while(j>i&&!VOICE_SETS.bac[w.slice(i,j).join(' ')])j--;
    if(j>i){
     const k=w.slice(i,j).join(' ');
-    /* số đứng một mình ghép ngay sau chữ thường nghe dính/khó rõ: chêm khoảng nghỉ ngắn trước số */
-    if(/^\d+$/.test(k)&&keys.length&&keys[keys.length-1])keys.push('');
-    keys.push(k);i=j;
+    /* số đứng một mình ghép sát chữ khác thường nghe dính/khó rõ: chêm khoảng nghỉ ngắn cả trước và sau số */
+    const isNum=/^\d+$/.test(k);
+    if(isNum&&keys.length&&keys[keys.length-1])keys.push('');
+    keys.push(k);
+    if(isNum)keys.push('');
+    i=j;
    }else i++;
   }
   if(keys.length&&keys[keys.length-1])keys.push('');
@@ -966,11 +969,17 @@ function clipBuf(k){
 /* Dự phòng cho màn hình xe/trình duyệt không có Web Audio: phát từng đoạn thu sẵn bằng thẻ audio thường */
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function clipAudioFallback(keys,id,force){
- const list=keys.filter(Boolean).map(k=>{const full=k[0]==='§',set=full?FULL_VOICE:voiceSet(),name=full?k.slice(1):k;return set[name]}).filter(Boolean);
- if(!list.length){if(force)voiceNote('Không có đoạn giọng thu sẵn cho câu này.');return false}
+ /* giữ lại các dấu nghỉ (chuỗi rỗng) thành khoảng lặng thật, thay vì bỏ qua như trước
+    (bỏ qua là lý do trên iPhone/màn hình không có Web Audio, các đoạn ghép vẫn dính liền
+    dù đã chêm dấu nghỉ trong clipKeys) */
+ const list=keys.map(k=>{if(!k)return{pause:true};const full=k[0]==='§',set=full?FULL_VOICE:voiceSet(),name=full?k.slice(1):k;const src=set[name];return src?{src}:null}).filter(Boolean);
+ if(!list.some(x=>x.src)){if(force)voiceNote('Không có đoạn giọng thu sẵn cho câu này.');return false}
  let i=0;const a=FBA||new Audio();a.volume=Math.max(0,Math.min(1,settings.vol));a.defaultPlaybackRate=settings.rate;a.playbackRate=settings.rate;
  a.onloadedmetadata=()=>{if(id===CLIP.id&&isFinite(a.duration))sayEnd=Date.now()+a.duration/settings.rate*1000+(list.length-i)*900};
- const next=()=>{if(id!==CLIP.id)return;if(i>=list.length){sayEnd=0;if(sayQueue.length){clearTimeout(sayTm);sayTm=setTimeout(sayNext,80)}return}a.src='data:audio/mpeg;base64,'+list[i++];const r=a.play();if(r&&r.catch)r.catch(e=>{if(force)voiceNote('Màn hình này chặn phát âm thanh: '+(e&&e.name||e)+'. Chạm vào màn hình rồi thử lại.')})};
+ const next=()=>{if(id!==CLIP.id)return;if(i>=list.length){sayEnd=0;if(sayQueue.length){clearTimeout(sayTm);sayTm=setTimeout(sayNext,80)}return}
+  const item=list[i++];
+  if(item.pause){setTimeout(next,Math.round(220/settings.rate));return}
+  a.src='data:audio/mpeg;base64,'+item.src;const r=a.play();if(r&&r.catch)r.catch(e=>{if(force)voiceNote('Màn hình này chặn phát âm thanh: '+(e&&e.name||e)+'. Chạm vào màn hình rồi thử lại.')})};
  a.onended=next;a.onerror=next;CLIP.fb=a;next();
  if(force)voiceNote('Đang phát giọng thu sẵn (chế độ tương thích).');return true;
 }
@@ -1625,7 +1634,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261226.2030/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261227.0730/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -1882,7 +1891,11 @@ function curLimit(){
  if(!S.roadSel&&S.onMw&&(!S.route||!S.zones.length||S.zones.every(z=>z.type!=='resid')))return settings.mwLimit;
  return (isUrban()?settings.urbanLimit:settings.limit)+(S.divided||S.divOsm?10:0);
 }
-const isUrban=()=>S.zoneMode?S.zoneMode==='urban':S.kdc?S.kdc.in:S.inZone==='resid'||!!S.urbanMap||(Date.now()-(S.urbanKnown||0)<90000?!!S.urbanAuto&&!S.motorway:settings.safeUrban&&!S.motorway);
+/* Khi đã từng xác định được mật độ nhà/đèn quanh xe (S.urbanAuto) thì dùng kết quả đó cho tới khi có kết quả mới hơn,
+   dù lần truy vấn gần nhất có hơi cũ (mất mạng tạm thời khi ra khỏi thành phố là lúc hay gặp nhất) —
+   trước đây hễ quá 90 giây là quay lại giả định "khu dân cư" an toàn, khiến xe đã ra ngoại ô từ lâu mà
+   mất sóng/mạng chập chờn lại kéo giới hạn về 50 như cũ. */
+const isUrban=()=>S.zoneMode?S.zoneMode==='urban':S.kdc?S.kdc.in:S.inZone==='resid'||!!S.urbanMap||(S.urbanKnown?!!S.urbanAuto&&!S.motorway:settings.safeUrban&&!S.motorway);
 let areaT=0;
 function detectArea(){
  const p=S.pos,now=Date.now();if(!p||S.sim||now-areaT<3000)return;areaT=now;

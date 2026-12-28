@@ -1634,7 +1634,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261227.1200/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261227.2130/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -1746,7 +1746,9 @@ const ROAD_CLS=/^(motorway|trunk|primary|secondary|tertiary|minor|service|busway
 function projSeg(p,a,b){const k=111320*Math.cos(rad(p.lat)),ax=(a.lon-p.lon)*k,ay=(a.lat-p.lat)*111320,dx=(b.lon-a.lon)*k,dy=(b.lat-a.lat)*111320,l2=dx*dx+dy*dy,t=l2?clamp(-(ax*dx+ay*dy)/l2,0,1):0;return{t,d:Math.hypot(ax+t*dx,ay+t*dy),lat:a.lat+(b.lat-a.lat)*t,lon:a.lon+(b.lon-a.lon)*t}}
 function addSegs(out,p,pts,ow,pen,dv,mw){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(projSeg(p,a,b).d<500)out.push({a,b,ow,pen,dv,mw})}}
 async function loadRoads(){
- const p=S.pos,now=Date.now();if(!p||S.sim)return;
+ /* trước đây bỏ qua hẳn khi đang Chạy thử (S.sim), khiến dữ liệu đường/làn cục bộ
+    bị đứng im từ lúc bắt đầu chạy thử -- nay vẫn cập nhật bình thường khi chạy thử */
+ const p=S.pos,now=Date.now();if(!p)return;
  if(map&&mapReady&&map.getSource('openmaptiles')){
   if(ROADS.length&&dist(roadsAt,p)<120&&now-roadsT<8000)return;
   if(now-roadsT<1500)return;roadsT=now;
@@ -1898,7 +1900,8 @@ function curLimit(){
 const isUrban=()=>S.zoneMode?S.zoneMode==='urban':S.kdc?S.kdc.in:S.inZone==='resid'||!!S.urbanMap||(S.urbanKnown?!!S.urbanAuto&&!S.motorway:settings.safeUrban&&!S.motorway);
 let areaT=0;
 function detectArea(){
- const p=S.pos,now=Date.now();if(!p||S.sim||now-areaT<3000)return;areaT=now;
+ /* trước đây bỏ qua hẳn khi đang Chạy thử (S.sim) -- cùng lý do như loadRoads() ở trên */
+ const p=S.pos,now=Date.now();if(!p||now-areaT<3000)return;areaT=now;
  loadRoads();let bd=30,dv=false,mw=false;for(const s of ROADS){const d=projSeg(p,s.a,s.b).d;if(d<bd){bd=d;dv=s.dv;mw=s.mw}}S.divided=dv;S.motorway=mw;
  if(map&&mapReady&&map.getSource('openmaptiles'))S.urbanMap=map.querySourceFeatures('openmaptiles',{sourceLayer:'landuse'}).some(f=>{
   if(f.properties.class!=='residential')return false;const g=f.geometry,polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];

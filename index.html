@@ -830,6 +830,10 @@ ICON_SVG.school=ico(`<circle cx="15" cy="12" r="3.4" fill="${D}"/><circle cx="26
 ICON_SVG.nopass=ico(`<circle cx="20" cy="20" r="12.5" fill="#fff" stroke="${RED}" stroke-width="3.2"/><rect x="12" y="17" width="7" height="6" rx="1.6" fill="${RED}"/><rect x="21" y="17" width="7" height="6" rx="1.6" fill="${D}"/>`,RED);
 ICON_SVG.motorway=ico(`<rect x="7" y="9" width="26" height="22" rx="4" fill="#0f7a43"/><path d="M15 28l3-16M25 28l-3-16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10 17h20" stroke="#fff" stroke-width="2.6"/>`,'#0f7a43');
 ICON_SVG.divided=ico(`<rect x="18" y="8" width="4" height="24" rx="2" fill="${AMB}"/><path d="M12 29V13M8 17l4-5 4 5M28 11v16M24 23l4 5 4-5" fill="none" stroke="${D}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`,'#1a73e8');
+/* Biển D.19 "Bắt đầu khu đông dân cư" / D.20 "Hết khu đông dân cư": nền xanh, nhà cao tầng trắng, biển ra thêm gạch chéo đỏ */
+const citySign=out=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="3" fill="#1558c0" stroke="#fff" stroke-width="2"/><path d="M8 30V19l4.5-4.5L17 19v11zM18.5 30V14l4.5-4.5L27.5 14v16zM28 30V21l3-3 3 3v9z" fill="#fff"/>${out?'<path d="M6 34L34 6" stroke="#d8322b" stroke-width="3.6" stroke-linecap="round"/>':''}</svg>`;
+ICON_SVG.kdcin=citySign(false);
+ICON_SVG.kdcout=citySign(true);
 const ICON_IMG={};for(const k in ICON_SVG){const im=new Image();im.src='data:image/svg+xml;utf8,'+encodeURIComponent(ICON_SVG[k]);ICON_IMG[k]=im}
 const MS=(d,f)=>`<svg viewBox="0 0 40 40" fill="${f?'#fff':'none'}" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const MAN={straight:MS('M20 35V8M9 18L20 7l11 11'),right:MS('M9 35V23a7 7 0 0 1 7-7h14M23 8l8 8-8 8'),left:MS('M31 35V23a7 7 0 0 0-7-7H10M17 8l-8 8 8 8'),
@@ -1634,7 +1638,7 @@ async function refreshOSM(){
  }else{FREE.c=null;FREE.t=0;await Promise.resolve(maybeFetchFree())}
 }
 let bootSig=null;
-const APP_BUILD=String(/*VER*/20261227.2130/*VER_END*/);
+const APP_BUILD=String(/*VER*/20261229.1115/*VER_END*/);
 const pageHash=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 /* Số phiên bản dạng 20261220.0445 -> 20/12/2026 04:45 */
 function fmtBuild(b){b=String(b);const p=b.split('.'),d=p[0]||'',h=((p[1]||'')+'0000').slice(0,4);return d.slice(6,8)+'/'+d.slice(4,6)+'/'+d.slice(0,4)+' '+h.slice(0,2)+':'+h.slice(2)}
@@ -1889,7 +1893,16 @@ function curLimit(){
  if(S.sign&&S.sign.type==='speedsign'&&S.sign.v&&!(S.osmLimit&&S.limSrc==='user'))return S.sign.v;
  if(S.osmLimit&&S.limSrc==='user')return S.osmLimit;
  if(goongLim())return goongLim();
- if(S.osmLimit&&(S.limSrc==='user'||!S.zoneMode))return S.osmLimit;
+ /* Thẻ "maxspeed" trên OSM thường gắn chung cho cả đoạn đường dài (quốc lộ), không tách
+    riêng theo từng đoạn qua khu dân cư, nên có thể vẫn ghi 80 dù xe đang ở ngay trong
+    khu dân cư theo biển báo/vùng bản đồ đã xác nhận; khi có bằng chứng chắc chắn đang
+    trong khu dân cư (biển báo dọc đường, vùng OSM, hay lớp nền bản đồ), không để thẻ
+    maxspeed chung chung kéo tốc độ lên cao hơn mức khu dân cư hợp pháp. */
+ if(S.osmLimit&&!S.zoneMode){
+  const hardUrban=S.kdc?S.kdc.in:S.inZone==='resid'||!!S.urbanMap;
+  const cap=hardUrban?settings.urbanLimit+(S.divided||S.divOsm?10:0):null;
+  return cap!=null&&S.osmLimit>cap?cap:S.osmLimit;
+ }
  if(!S.roadSel&&S.onMw&&(!S.route||!S.zones.length||S.zones.every(z=>z.type!=='resid')))return settings.mwLimit;
  return (isUrban()?settings.urbanLimit:settings.limit)+(S.divided||S.divOsm?10:0);
 }
@@ -1911,14 +1924,21 @@ $('#limit').onclick=()=>{S.roadSel=null;$('#roadSel').value='0';S.zoneMode=!S.zo
 const hazText=(h,d)=>`Phía trước ${r10(d)} mét có ${HZL[h.type]}`+(SPEEDCAM(h.type)&&h.limit?`, giới hạn ${h.limit}`:'');
 /* Khi chưa chọn điểm đến: camera nằm phía trước xe trong vòng 800 m */
 function freeAhead(){
- if(S.route||!S.pos||S.speed<5)return[];
+ /* Trước đây hễ tốc độ dưới 5km/h là bỏ qua hẳn, nên lúc xe bò chậm/kẹt xe khi
+    xếp hàng chờ đèn đỏ thì mất luôn cảnh báo "phía trước có đèn giao thông" đúng
+    lúc cần nhất; giờ chỉ coi là "đang đứng yên" khi gần như 0 km/h. */
+ if(S.route||!S.pos||S.speed<1.5)return[];
  const hk=carHeading(),out=[];
  for(const h of allUser().concat(FREE.hz)){
   const d=dist(S.pos,h);if(d>800)continue;
   const diff=hk==null?0:Math.abs(norm(bearing(S.pos,h)-hk));
   if((diff>90&&d>25)||(diff>65&&d>120))continue;
   if(h.dir!=null&&hk!=null&&Math.abs(norm(hk-h.dir))>70)continue;
-  if(d>40){const lim=(HZ_SNAP[h.type]||22)+d*.02;let on=Math.abs(d*Math.sin(rad(diff)))<=lim;
+  /* Sai số la bàn/GPS thực tế thường 10-20 độ, trước đây ở xa (300m) chỉ
+     chấp nhận lệch ~4 độ nên hay lọc nhầm mất đèn/biển đang ở ngay phía trước;
+     coi lệch hướng tới 20 độ là vẫn "phía trước", chỉ dùng khoảng cách ngang
+     để loại các trường hợp lệch nhiều hơn (khả năng ở đường khác). */
+  if(d>40){const lim=(HZ_SNAP[h.type]||22)+d*.08;let on=diff<=20||Math.abs(d*Math.sin(rad(diff)))<=lim;
    if(!on&&S.match){try{on=dist(advance(S.match,d),h)<=lim+6}catch(e){}}
    if(!on)continue}
   out.push(Object.assign({},h,{d,diff}));
@@ -1927,13 +1947,16 @@ function freeAhead(){
 }
 let minorT=0;
 function minorWarn(h,d,key,seen){
- if(d<=20||d>150||S.speed<5||Date.now()-minorT<8000||(seen.get?Date.now()-(seen.get(key)||0)<600000:seen.has(key)))return;
+ if(d<=20||d>150||S.speed<1.5||Date.now()-minorT<8000||(seen.get?Date.now()-(seen.get(key)||0)<600000:seen.has(key)))return;
  seen.set?seen.set(key,Date.now()):seen.add(key);minorT=Date.now();toast(cap(HZL[h.type])+' phía trước '+r10(d)+' m',4);say(NEAR_SAY[h.type],'alert');
 }
 /* Báo trước đèn tín hiệu; gộp các cột đèn cùng một ngã tư. Biểu tượng đèn luôn hiện (alertOn), giọng nói theo speakSignal */
 let sigT=0;
 function sigWarn(d,key){
- if(d<=15||d>300||S.speed<5)return;
+ /* Trước đây cũng im lặng hẳn dưới 5km/h -- đúng lúc xe nhích từng chút chờ đèn đỏ
+    thì mất cảnh báo; các khoảng cách/làm mới (FREE.ann 150s, sigT 5s) vẫn chặn
+    được việc lặp lại nên hạ xuống gần như đứng yên mới bỏ qua. */
+ if(d<=15||d>300||S.speed<1.5)return;
  const near=d<=100,tag='sg'+key+(near?'b':'a');
  if(Date.now()-(FREE.ann.get(tag)||0)<150000||!near&&Date.now()-sigT<5000)return;
  FREE.ann.set(tag,Date.now());sigT=Date.now();
@@ -1944,7 +1967,7 @@ function sigWarn(d,key){
  if(!settings.muted&&settings.vAlert&&settings.speakSignal)say(t,'alert');
 }
 function freeUpdate(){
- if(S.route||!settings.freeAlert||S.speed<5)return;
+ if(S.route||!settings.freeAlert||S.speed<1.5)return;
  const far=settings.alertDist,now=Date.now();
  for(const h of freeAhead()){
   if(!alertOn(h.type))continue;if(MINOR.test(h.type)){minorWarn(h,h.d,'mn'+h.type+h.lat+h.lon,FREE.ann);continue}if(h.type==='signal'){sigWarn(h.d,h.lat.toFixed(5)+h.lon.toFixed(5));continue}
@@ -2243,7 +2266,9 @@ function hud(){
   if(S.route&&!S.sim&&!S.preview&&(S.gpsErr||S.fixT&&Date.now()-S.fixT>15000&&S.speed>=15))st.set('gps',{t:'MẤT TÍN HIỆU GPS',cls:'bad'});
   if(S.pos&&S.speed>=5&&sp>lim+settings.overTol)st.set('over',{t:'QUÁ TỐC ĐỘ · '+Math.round(sp)+' / '+lim+' km/h',cls:'bad blink'});
   {const rg=t=>MINOR.test(t)?120:t==='signal'?200:Math.max(300,settings.alertDist),c0=items.find(h=>!/^(resid|tunnel|bridge|overpass)$/.test(h.t)&&h.d>-5&&h.d<=rg(h.t));
-   if(c0){const l0=c0.lim||lim,ov0=SPEEDCAM(c0.t)&&dispSpeed()>l0+.5;st.set('cam',{t:cap(HZL[c0.t])+' · '+Math.max(0,Math.round(c0.d))+' m'+(SPEEDCAM(c0.t)?' · giới hạn '+l0:''),cls:ov0?'bad blink':''})}}
+   /* Trước đây cột trái chỉ hiện chữ, không có icon riêng cho từng loại biển (vào/ra khu dân cư,
+      chỉ được đi thẳng/rẽ, cấm rẽ...) dù các icon đó đã có sẵn -- giờ hiện icon nếu loại đó có icon */
+   if(c0){const l0=c0.lim||lim,ov0=SPEEDCAM(c0.t)&&dispSpeed()>l0+.5;st.set('cam',{t:cap(HZL[c0.t])+' · '+Math.max(0,Math.round(c0.d))+' m'+(SPEEDCAM(c0.t)?' · giới hạn '+l0:''),cls:ov0?'bad blink':'',icon:ICON_SVG[c0.t]?c0.t:null})}}
   if(S.noOv||S.nvS||Date.now()-(S.novIn||0)<2500)st.set('nov',{t:'Đang trong đoạn cấm vượt',cls:'',icon:'nopass'});
   if(S.sign&&S.sign.type==='speedsign'&&S.sign.v)st.set('sg',{t:'Biển giới hạn '+S.sign.v+' km/h',cls:'good'});
   LW.sticky=st;renderLW()}catch(e){}
